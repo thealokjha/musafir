@@ -646,21 +646,26 @@
     }
 
     function costs() {
-      const d = DATA[state.dest];
-      const hotel = d.hotels[state.hotelIdx] || d.hotels[0];
-      const restLegs = d.legs.slice(1).reduce((s, l) => s + l.cost, 0);
-      const transport = state.primaryCost + restLegs;
-      const stay = hotel.price * state.days;
-      const foodMult = state.tier === 'budget' ? 0.7 : state.tier === 'luxury' ? 2.4 : 1;
-      const food = Math.round(d.foodPerDay * foodMult) * state.days;
-      let acts = 0;
-      for (let i = 0; i < state.days; i++) {
-        d.plan[i].items.forEach((a, idx) => {
-          acts += getActivityDetails(a, i, idx).cost;
-        });
-      }
-      return { transport, stay, food, acts, total: transport + stay + food + acts, hotel };
-    }
+  const d = DATA[state.dest];
+  const hotel = d.hotels[state.hotelIdx] || d.hotels[0];
+  const restLegs = d.legs.slice(1).reduce((s, l) => s + l.cost, 0);
+  const transport = state.primaryCost + restLegs;
+  const stay = hotel.price * state.days;
+
+  // Scale food gently with the user's chosen budget so Est. Total responds smoothly
+  const perDayBudget = state.budget / Math.max(state.days, 1);
+  const baseFoodMult = state.tier === 'budget' ? 0.7 : state.tier === 'luxury' ? 2.4 : 1;
+  const dynamicFoodBoost = Math.max(0.8, Math.min(1.8, perDayBudget / (d.budget / d.days)));
+  const food = Math.round(d.foodPerDay * baseFoodMult * dynamicFoodBoost) * state.days;
+
+  let acts = 0;
+  for (let i = 0; i < state.days; i++) {
+    d.plan[i].items.forEach((a, idx) => {
+      acts += getActivityDetails(a, i, idx).cost;
+    });
+  }
+  return { transport, stay, food, acts, total: transport + stay + food + acts, hotel };
+}
 
     function render() {
       const d = DATA[state.dest];
