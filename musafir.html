@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YatraAI (Musafir) — Clean Multi-Modal Travel Planner</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            sand: '#FAF7F2',
+            stonewarm: '#E7E2D8',
+            charcoal: '#1C1917',
+            muted: '#57534E',
+            terracotta: {
+              DEFAULT: '#C2410C',
+              hover: '#9A3412',
+              soft: '#FFF7ED',
+              border: '#FDBA74',
+            },
+            sage: {
+              DEFAULT: '#15803D',
+              soft: '#F0FDF4',
+              border: '#BBF7D0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1C1917;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    /* Minimal Editorial Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #E7E2D8;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #C2410C;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(194, 65, 12, 0.3);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. CLEAN TOP NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stonewarm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <button onclick="switchView('overview')" class="flex items-center gap-2.5 text-left shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm group-hover:bg-terracotta-hover transition">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="text-base font-extrabold tracking-tight text-charcoal font-display">
+            Yatra<span class="text-terracotta">AI</span>
+          </div>
+          <div class="text-[11px] font-medium text-muted">Musafir</div>
+        </div>
+      </button>
+
+      <!-- 4 Category Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center gap-1 bg-sand p-1 rounded-xl border border-stonewarm" aria-label="Primary">
+        <button onclick="switchView('overview')" data-nav="overview" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-semibold transition">Overview</button>
+        <button onclick="switchView('itinerary')" data-nav="itinerary" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-semibold transition">Itinerary</button>
+        <button onclick="switchView('bookings')" data-nav="bookings" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-semibold transition">Bookings</button>
+        <button onclick="switchView('saved')" data-nav="saved" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          Saved Trips
+          <span id="nav-saved-count" class="px-1.5 py-0.2 rounded-full bg-stonewarm text-charcoal text-[10px] font-bold">0</span>
+        </button>
+      </nav>
+
+      <!-- Live Budget Meter Pill -->
+      <button onclick="switchView('bookings')" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-sand border border-stonewarm hover:border-terracotta/50 transition shrink-0" title="View Live Budget Breakdown">
+        <span id="meter-dot" class="w-2 h-2 rounded-full bg-sage"></span>
+        <span class="text-xs font-bold text-charcoal" id="nav-budget-meter">₹0 / ₹15,000</span>
+      </button>
+    </div>
+
+    <!-- Mobile Category Tabs -->
+    <div class="md:hidden border-t border-stonewarm/70 px-3 py-2 flex items-center justify-between gap-1 bg-white overflow-x-auto no-scrollbar">
+      <button onclick="switchView('overview')" data-nav="overview" class="nav-tab-m flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Overview</button>
+      <button onclick="switchView('itinerary')" data-nav="itinerary" class="nav-tab-m flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Itinerary</button>
+      <button onclick="switchView('bookings')" data-nav="bookings" class="nav-tab-m flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Bookings</button>
+      <button onclick="switchView('saved')" data-nav="saved" class="nav-tab-m flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Saved</button>
+    </div>
+  </header>
+
+  <!-- Toast Notification Area -->
+  <div id="toast-container" class="fixed bottom-20 sm:bottom-6 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- ==================== VIEW 1: OVERVIEW (CLEAN HOMEPAGE) ==================== -->
+    <section id="view-overview" class="view-section space-y-10 view-enter">
+      <!-- Crisp Centered Hero -->
+      <div class="text-center max-w-2xl mx-auto pt-2 sm:pt-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta-soft border border-terracotta-border/60 text-terracotta text-[11px] font-bold mb-4">
+          <i data-lucide="route" class="w-3.5 h-3.5"></i>
+          Multi-Modal Indian Travel Planner
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-charcoal leading-[1.12]">
+          One budget. Every connection.
+        </h1>
+        <p class="text-sm sm:text-base text-muted mt-3 leading-relaxed">
+          Plan a day-by-day Indian trip with connected IRCTC trains, flights, buses, and stays—automatically matched to your budget and weather.
+        </p>
+      </div>
+
+      <!-- Clean Centered Trip Planner Card -->
+      <div class="max-w-3xl mx-auto bg-white rounded-3xl border border-stonewarm p-6 sm:p-8 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- Destination -->
+          <div>
+            <label for="plan-dest" class="block text-xs font-semibold text-muted mb-1.5">Destination</label>
+            <div class="relative">
+              <i data-lucide="map-pin" class="w-4 h-4 text-terracotta absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <select id="plan-dest" onchange="onPlannerChange()" class="w-full pl-10 pr-4 py-3 rounded-xl bg-sand border border-stonewarm text-sm font-semibold text-charcoal focus:outline-none focus:border-terracotta transition">
+                <option value="Darjeeling">Darjeeling, West Bengal</option>
+                <option value="Goa">Goa (North & South)</option>
+                <option value="Jaipur">Jaipur, Rajasthan</option>
+                <option value="Manali">Manali, Himachal Pradesh</option>
+                <option value="Kerala">Kerala (Munnar & Alleppey)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Start Date -->
+          <div>
+            <label for="plan-date" class="block text-xs font-semibold text-muted mb-1.5">Start Date</label>
+            <div class="relative">
+              <i data-lucide="calendar" class="w-4 h-4 text-terracotta absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="plan-date" type="date" onchange="onPlannerChange()" class="w-full pl-10 pr-4 py-3 rounded-xl bg-sand border border-stonewarm text-sm font-semibold text-charcoal focus:outline-none focus:border-terracotta transition" />
+            </div>
+          </div>
+
+          <!-- Duration -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="plan-days" class="text-xs font-semibold text-muted">Duration</label>
+              <span id="lbl-plan-days" class="text-xs font-bold text-charcoal">3 Days</span>
+            </div>
+            <div class="py-2.5">
+              <input id="plan-days" type="range" min="2" max="7" value="3" oninput="onPlannerDaysInput(this.value)" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Travelers -->
+          <div>
+            <label for="plan-pax" class="block text-xs font-semibold text-muted mb-1.5">Travelers</label>
+            <div class="relative">
+              <i data-lucide="users" class="w-4 h-4 text-terracotta absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <select id="plan-pax" onchange="onPlannerChange()" class="w-full pl-10 pr-4 py-3 rounded-xl bg-sand border border-stonewarm text-sm font-semibold text-charcoal focus:outline-none focus:border-terracotta transition">
+                <option value="1">1 Traveler</option>
+                <option value="2" selected>2 Travelers</option>
+                <option value="3">3 Travelers</option>
+                <option value="4">4 Travelers</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Budget Slider -->
+          <div class="sm:col-span-2 pt-1">
+            <div class="flex items-center justify-between mb-2">
+              <label for="plan-budget" class="text-xs font-semibold text-muted">Total Trip Budget (INR)</label>
+              <span id="lbl-plan-budget" class="text-base font-extrabold text-terracotta font-display">₹15,000</span>
+            </div>
+            <input id="plan-budget" type="range" min="8000" max="60000" step="500" value="15000" oninput="onPlannerBudgetInput(this.value)" class="w-full" />
+            <div class="flex justify-between text-[11px] text-muted mt-1.5">
+              <span>₹8,000</span>
+              <span>₹35,000</span>
+              <span>₹60,000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Button -->
+        <button onclick="planMyTrip()" class="mt-7 w-full py-3.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
+          <span>Plan My Trip</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Quick Judge Demo Presets -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 -mt-4">
+        <span class="text-xs font-medium text-muted mr-1">Quick presets:</span>
+        <button onclick="applyPreset('Darjeeling', 15000, 3)" class="px-4 py-1.5 rounded-full bg-white border border-stonewarm hover:border-terracotta text-xs font-semibold text-charcoal transition">
+          Darjeeling · ₹15k
+        </button>
+        <button onclick="applyPreset('Goa', 22000, 3)" class="px-4 py-1.5 rounded-full bg-white border border-stonewarm hover:border-terracotta text-xs font-semibold text-charcoal transition">
+          Goa · ₹22k
+        </button>
+        <button onclick="applyPreset('Jaipur', 18000, 3)" class="px-4 py-1.5 rounded-full bg-white border border-stonewarm hover:border-terracotta text-xs font-semibold text-charcoal transition">
+          Jaipur · ₹18k
+        </button>
+      </div>
+
+      <!-- Clean 4-Card Summary Snapshot Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="overview-snapshot-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ITINERARY ==================== -->
+    <section id="view-itinerary" class="view-section hidden space-y-6 view-enter">
+      <!-- Clean Header + Weather Alert Banner -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-terracotta">Day-by-Day Plan</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-charcoal mt-0.5" id="itin-heading">Darjeeling Itinerary</h2>
+          <p class="text-sm text-muted mt-1" id="itin-subheading">3 Days · 2 Travelers · From Kolkata</p>
+        </div>
+        <button onclick="saveCurrentTrip()" class="self-start md:self-auto px-4 py-2 rounded-xl bg-white border border-stonewarm hover:border-terracotta text-xs font-bold text-charcoal transition flex items-center gap-2">
+          <i data-lucide="bookmark-plus" class="w-4 h-4 text-terracotta"></i>
+          Save Current Trip
+        </button>
+      </div>
+
+      <!-- Weather Alert Banner -->
+      <div id="itin-weather-banner" class="rounded-2xl bg-terracotta-soft border border-terracotta-border/60 px-5 py-4 flex items-start gap-3">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Day Selector Pills (ONE day shown at a time) -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="itin-day-pills">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Single Active Day Vertical Timeline -->
+      <div id="itin-active-day-container" class="bg-white rounded-3xl border border-stonewarm p-6 sm:p-8 shadow-sm">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: BOOKINGS ==================== -->
+    <section id="view-bookings" class="view-section hidden space-y-6 view-enter pb-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-terracotta">Unified Booking Hub</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-charcoal mt-0.5" id="book-heading">Bookings for Darjeeling</h2>
+          <p class="text-sm text-muted mt-1">All transit legs and your stay stay connected under one budget.</p>
+        </div>
+      </div>
+
+      <!-- Horizontal Sub-Tabs -->
+      <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-stonewarm overflow-x-auto no-scrollbar shadow-sm">
+        <button onclick="switchBookingTab('connected')" data-btab="connected" class="btab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i> Connected Route
+        </button>
+        <button onclick="switchBookingTab('trains')" data-btab="trains" class="btab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="train-front" class="w-4 h-4"></i> IRCTC Trains
+        </button>
+        <button onclick="switchBookingTab('flights')" data-btab="flights" class="btab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="plane" class="w-4 h-4"></i> Flights
+        </button>
+        <button onclick="switchBookingTab('buses')" data-btab="buses" class="btab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="bus" class="w-4 h-4"></i> Buses
+        </button>
+        <button onclick="switchBookingTab('hotels')" data-btab="hotels" class="btab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="hotel" class="w-4 h-4"></i> Hotels
+        </button>
+      </div>
+
+      <!-- Booking Tab Content -->
+      <div id="bookings-content" class="view-enter">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SAVED TRIPS ==================== -->
+    <section id="view-saved" class="view-section hidden space-y-6 view-enter">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-terracotta">Your Library</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-charcoal mt-0.5">Saved Trips</h2>
+          <p class="text-sm text-muted mt-1">Stored locally in your browser so you can compare budgets anytime.</p>
+        </div>
+        <button onclick="saveCurrentTrip()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold transition shadow-sm flex items-center gap-2">
+          <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+          Save Current Trip
+        </button>
+      </div>
+
+      <div id="saved-trips-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Action Bar (Bookings View Only) -->
+  <div id="bookings-sticky-bar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stonewarm shadow-[0_-4px_20px_rgba(28,25,23,0.06)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-semibold text-muted uppercase tracking-wider">Total Locked Transit + Stay</div>
+        <div class="flex items-baseline gap-2">
+          <span id="sticky-locked-total" class="text-xl font-extrabold text-charcoal font-display">₹0</span>
+          <span id="sticky-budget-note" class="text-xs font-semibold text-sage">Within budget</span>
+        </div>
+      </div>
+      <button onclick="openETicketModal()" class="px-6 py-3 rounded-xl bg-charcoal hover:bg-neutral-800 text-white text-xs sm:text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+        <i data-lucide="ticket-check" class="w-4 h-4 text-orange-400"></i>
+        Generate Connected E-Ticket Pass
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Unified E-Ticket Pass Modal -->
+  <div id="eticket-modal" class="hidden fixed inset-0 z-50 bg-charcoal/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full border border-stonewarm shadow-2xl overflow-hidden view-enter">
+      <div class="px-6 py-4 bg-charcoal text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold font-display">Connected E-Ticket Pass</h3>
+          <p class="text-xs text-stone-300" id="eticket-subtitle">All legs locked under one confirmation</p>
+        </div>
+        <button onclick="closeModal('eticket-modal')" class="p-1.5 rounded-lg hover:bg-white/10 text-stone-300 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 max-h-[80vh] overflow-y-auto" id="eticket-body"></div>
+    </div>
+  </div>
+
+  <!-- Activity Swap Modal -->
+  <div id="swap-modal" class="hidden fixed inset-0 z-50 bg-charcoal/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-stonewarm shadow-2xl overflow-hidden view-enter">
+      <div class="px-5 py-4 border-b border-stonewarm bg-sand flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-charcoal">Swap Activity</h3>
+        <button onclick="closeModal('swap-modal')" class="p-1 rounded-lg hover:bg-stonewarm/60 text-muted">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-2.5" id="swap-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-stonewarm bg-white mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+      <div><strong class="text-charcoal">YatraAI (Musafir)</strong> · Clean Multi-Modal Travel Planner</div>
+      <div>Origin: Kolkata · Currency: INR (₹) · Simulated live fares</div>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ==================== INDIAN TRAVEL DATASET ====================
+    const DESTINATIONS = {
+      Darjeeling: {
+        state: 'West Bengal',
+        hub: 'NJP / IXB',
+        weatherSummary: '11°C–14°C · Light Mountain Mist',
+        weatherAlert: 'Day 2 afternoon has a 70% chance of light rain—indoor museum & café swaps are pre-loaded for comfort.',
+        transferBus: { name: 'NBSTC NJP/IXB Express Shuttle', route: 'NJP / IXB → Siliguri Jn', dep: '08:45 AM', arr: '09:15 AM', dur: '30m', buffer: '45 min buffer', boarding: 'Station Stand Gate 2', price: 150 },
+        lastMile: { name: 'Darjeeling Toy Train / Shared Sumo', route: 'Siliguri → Mall Road', dep: '09:45 AM', arr: '01:00 PM', dur: '3h 15m', buffer: '30 min buffer', price: 350 },
+        trains: [
+          { id: 'dt1', number: '12343', name: 'Darjeeling Mail', from: 'SDAH', to: 'NJP', dep: '22:05', arr: '08:00', dur: '9h 55m', quota: 'GN', pnr: '642-8819204', status: 'CNF / B4 / 32', classes: { 'SL': 385, '3A': 965, '2A': 1380, 'CC': 690 } },
+          { id: 'dt2', number: '22301', name: 'Vande Bharat Express', from: 'HWH', to: 'NJP', dep: '05:55', arr: '13:25', dur: '7h 30m', quota: 'GN', pnr: '610-3349128', status: 'CNF / C3 / 18', classes: { 'SL': 790, '3A': 1565, '2A': 2410, 'CC': 1565 } },
+          { id: 'dt3', number: '12345', name: 'Saraighat Express', from: 'HWH', to: 'NJP', dep: '15:55', arr: '01:05', dur: '9h 10m', quota: 'TQ', pnr: '691-5520143', status: 'RAC 4 / S2', classes: { 'SL': 485, '3A': 1190, '2A': 1680, 'CC': 890 } }
+        ],
+        flights: [
+          { id: 'df1', carrier: 'IndiGo', code: '6E-271', from: 'CCU', to: 'IXB', dep: '06:40', arr: '07:55', dur: '1h 15m', stops: 'Non-stop', baggage: '15 kg check-in', price: 3250 },
+          { id: 'df2', carrier: 'Air India Express', code: 'IX-1244', from: 'CCU', to: 'IXB', dep: '11:20', arr: '12:40', dur: '1h 20m', stops: 'Non-stop', baggage: '15 kg check-in', price: 2890 }
+        ],
+        buses: [
+          { id: 'db1', name: 'Volvo AC Multi-Axle Sleeper', route: 'Kolkata Esplanade → Siliguri', dep: '20:30', arr: '07:30', dur: '11h', boarding: 'Esplanade Bus Terminus', rating: '4.6', price: 1150 },
+          { id: 'db2', name: 'NBSTC Royal Cruiser AC', route: 'Kolkata → Siliguri', dep: '19:45', arr: '07:15', dur: '11h 30m', boarding: 'Karunamoyee, Salt Lake', rating: '4.3', price: 820 }
+        ],
+        hotels: [
+          { id: 'dh1', name: 'Hideout Mall Road Homestay', area: 'Mall Road', tier: 'Budget', rating: '4.5', price: 1200 },
+          { id: 'dh2', name: 'Pine Tree Boutique Hotel', area: 'Observatory Hill', tier: 'Comfort', rating: '4.7', price: 2450 },
+          { id: 'dh3', name: 'Mayfair Hill Heritage Resort', area: 'Governor House Rd', tier: 'Luxury', rating: '4.9', price: 6800 }
+        ],
+        days: [
+          {
+            weather: { temp: '14°C', cond: 'Partly Cloudy', rain: '20%', icon: 'cloud-sun' },
+            tip: 'Crisp mountain air — great for an unhurried Mall Road evening walk.',
+            slots: [
+              { slot: 'Morning', time: '09:30 AM', title: 'Arrive & Mall Road Check-in', cost: 200, swaps: [{ title: 'Tea Tasting at Nathmulls', cost: 450 }] },
+              { slot: 'Afternoon', time: '01:30 PM', title: 'Glenary’s Bakery Terrace Lunch', cost: 550, swaps: [{ title: 'Kunga Tibetan Momos', cost: 300 }] },
+              { slot: 'Evening', time: '05:00 PM', title: 'Chowrasta Sunset & Woollens Market', cost: 350, swaps: [{ title: 'Peace Pagoda Dusk Walk', cost: 150 }] }
+            ]
+          },
+          {
+            weather: { temp: '11°C', cond: 'Light Rain', rain: '70%', icon: 'cloud-rain' },
+            tip: 'Rain likely after 2 PM — Himalayan Mountaineering Institute keeps you indoors.',
+            slots: [
+              { slot: 'Morning', time: '09:00 AM', title: 'Happy Valley Tea Estate Tour', cost: 400, swaps: [{ title: 'Darjeeling Ropeway Cable Car', cost: 520 }] },
+              { slot: 'Afternoon', time: '02:00 PM', title: 'Indoor: Mountaineering Institute', cost: 250, swaps: [{ title: 'Padmaja Naidu Zoo (Red Pandas)', cost: 300 }] },
+              { slot: 'Evening', time: '06:30 PM', title: 'Warm Thukpa at Sonam’s Kitchen', cost: 350, swaps: [{ title: 'Gatty’s Café Acoustic Night', cost: 750 }] }
+            ]
+          },
+          {
+            weather: { temp: '9°C', cond: 'Clear Dawn', rain: '10%', icon: 'sun' },
+            tip: 'Clear Kanchenjunga visibility expected before 7:00 AM — pack a warm jacket.',
+            slots: [
+              { slot: 'Morning', time: '05:00 AM', title: 'Tiger Hill Sunrise & Batasia Loop', cost: 650, swaps: [{ title: 'Ghoom Monastery Morning Prayers', cost: 200 }] },
+              { slot: 'Afternoon', time: '12:30 PM', title: 'Mirik Lake Scenic Detour', cost: 550, swaps: [{ title: 'Express Return to NJP', cost: 350 }] },
+              { slot: 'Evening', time: '05:30 PM', title: 'Kulhad Chai & Departure Transfer', cost: 150, swaps: [] }
+            ]
+          }
+        ]
+      },
+      Goa: {
+        state: 'Goa',
+        hub: 'GOI / GOX / MAO',
+        weatherSummary: '29°C–31°C · Sunny & Breezy',
+        weatherAlert: 'High UV index between 12 PM and 3 PM — beach shacks and indoor heritage cafés are timed accordingly.',
+        transferBus: { name: 'KTCL Kadamba Electric Shuttle', route: 'GOI / MAO → Panaji', dep: '10:45 AM', arr: '11:40 AM', dur: '55m', buffer: '35 min buffer', boarding: 'Airport Arrivals Bay 3', price: 200 },
+        lastMile: { name: 'Self-Drive Activa / Local Cab', route: 'Panaji → Calangute / Anjuna', dep: '12:05 PM', arr: '12:35 PM', dur: '30m', buffer: '25 min buffer', price: 400 },
+        trains: [
+          { id: 'gt1', number: '18047', name: 'Amaravati Express', from: 'SHM', to: 'VSG', dep: '23:10', arr: '15:20', dur: '40h 10m', quota: 'GN', pnr: '421-9034182', status: 'CNF / B2 / 14', classes: { 'SL': 740, '3A': 1950, '2A': 2850, 'CC': 1420 } }
+        ],
+        flights: [
+          { id: 'gf1', carrier: 'IndiGo', code: '6E-612', from: 'CCU', to: 'GOI', dep: '07:15', arr: '10:10', dur: '2h 55m', stops: 'Non-stop', baggage: '15 kg check-in', price: 4450 },
+          { id: 'gf2', carrier: 'Air India Express', code: 'IX-778', from: 'CCU', to: 'GOX', dep: '14:30', arr: '17:35', dur: '3h 05m', stops: 'Non-stop', baggage: '15 kg check-in', price: 4190 }
+        ],
+        buses: [
+          { id: 'gb1', name: 'Zingbus AC Sleeper', route: 'Pune → Panaji', dep: '19:00', arr: '06:30', dur: '11h 30m', boarding: 'Wakad Highway Point', rating: '4.5', price: 1290 }
+        ],
+        hotels: [
+          { id: 'gh1', name: 'Anjuna Palm Backpackers', area: 'Anjuna', tier: 'Budget', rating: '4.5', price: 1100 },
+          { id: 'gh2', name: 'Calangute Breeze Boutique', area: 'Calangute', tier: 'Comfort', rating: '4.7', price: 2900 },
+          { id: 'gh3', name: 'Aguada Sea Heritage Resort', area: 'Candolim', tier: 'Luxury', rating: '4.9', price: 8200 }
+        ],
+        days: [
+          {
+            weather: { temp: '30°C', cond: 'Sunny', rain: '5%', icon: 'sun' },
+            tip: 'Carry sunscreen for noon — head to Chapora Fort after 4:30 PM for sunset.',
+            slots: [
+              { slot: 'Morning', time: '10:30 AM', title: 'Check-in & Scooter Pickup', cost: 400, swaps: [{ title: 'AC Hatchback Upgrade', cost: 1300 }] },
+              { slot: 'Afternoon', time: '01:30 PM', title: 'Baga Beach Shack Lunch', cost: 650, swaps: [{ title: 'Thalassa Cliffside Café', cost: 1400 }] },
+              { slot: 'Evening', time: '05:00 PM', title: 'Chapora Fort Sunset Point', cost: 100, swaps: [{ title: 'Arpora Night Market', cost: 400 }] }
+            ]
+          },
+          {
+            weather: { temp: '29°C', cond: 'Breezy', rain: '15%', icon: 'wind' },
+            tip: 'Cool coastal breeze — perfect for Old Goa heritage walk & river cruise.',
+            slots: [
+              { slot: 'Morning', time: '09:30 AM', title: 'Fort Aguada & Lighthouse', cost: 200, swaps: [{ title: 'Grand Island Snorkeling', cost: 1700 }] },
+              { slot: 'Afternoon', time: '01:00 PM', title: 'Goan Fish Thali at Ritz Classic', cost: 550, swaps: [{ title: 'Mum’s Kitchen Heritage Meal', cost: 1050 }] },
+              { slot: 'Evening', time: '05:30 PM', title: 'Fontainhas Latin Quarter Walk', cost: 200, swaps: [{ title: 'Mandovi Sunset Cruise', cost: 600 }] }
+            ]
+          },
+          {
+            weather: { temp: '31°C', cond: 'Sunny', rain: '10%', icon: 'sun' },
+            tip: 'Calm sea conditions for morning water sports.',
+            slots: [
+              { slot: 'Morning', time: '08:30 AM', title: 'Anjuna & Vagator Coastline', cost: 300, swaps: [{ title: 'Parasailing & Jet Ski Combo', cost: 1500 }] },
+              { slot: 'Afternoon', time: '01:00 PM', title: 'Cashew & Spice Souvenirs', cost: 450, swaps: [] },
+              { slot: 'Evening', time: '04:30 PM', title: 'Return Airport Shuttle', cost: 200, swaps: [] }
+            ]
+          }
+        ]
+      },
+      Jaipur: {
+        state: 'Rajasthan',
+        hub: 'JP / JAI',
+        weatherSummary: '23°C–25°C · Clear & Pleasant',
+        weatherAlert: 'Ideal heritage sightseeing weather. Chilly desert breeze after 7 PM—pack a light shawl.',
+        transferBus: { name: 'JCTSL AC Airport/Station Bus', route: 'JAI / JP → MI Road Centre', dep: '11:15 AM', arr: '11:50 AM', dur: '35m', buffer: '40 min buffer', boarding: 'Terminal 1 Bus Bay', price: 120 },
+        lastMile: { name: 'Pre-paid Auto / E-Rickshaw', route: 'MI Road → Old City Haveli', dep: '12:10 PM', arr: '12:30 PM', dur: '20m', buffer: '20 min buffer', price: 150 },
+        trains: [
+          { id: 'jt1', number: '12987', name: 'Sealdah Ajmer SF Exp', from: 'SDAH', to: 'JP', dep: '22:55', arr: '23:55', dur: '25h', quota: 'GN', pnr: '284-7712049', status: 'CNF / B1 / 41', classes: { 'SL': 640, '3A': 1680, '2A': 2420, 'CC': 1290 } },
+          { id: 'jt2', number: '12307', name: 'HWH Jodhpur Express', from: 'HWH', to: 'JP', dep: '23:25', arr: '00:15', dur: '24h 50m', quota: 'TQ', pnr: '219-6634102', status: 'CNF / A1 / 09', classes: { 'SL': 740, '3A': 1890, '2A': 2690, 'CC': 1490 } }
+        ],
+        flights: [
+          { id: 'jf1', carrier: 'IndiGo', code: '6E-318', from: 'CCU', to: 'JAI', dep: '08:05', arr: '10:35', dur: '2h 30m', stops: 'Non-stop', baggage: '15 kg check-in', price: 3780 }
+        ],
+        buses: [
+          { id: 'jb1', name: 'IntrCity SmartBus Volvo', route: 'Delhi → Jaipur', dep: '21:00', arr: '03:00', dur: '6h', boarding: 'Kashmere Gate ISBT', rating: '4.6', price: 790 }
+        ],
+        hotels: [
+          { id: 'jh1', name: 'Moustache Pink City Hostel', area: 'MI Road', tier: 'Budget', rating: '4.6', price: 900 },
+          { id: 'jh2', name: 'Pearl Palace Heritage', area: 'Hathroi Fort', tier: 'Comfort', rating: '4.8', price: 2400 },
+          { id: 'jh3', name: 'Royal Courtyard Haveli', area: 'Bani Park', tier: 'Luxury', rating: '4.9', price: 6900 }
+        ],
+        days: [
+          {
+            weather: { temp: '24°C', cond: 'Sunny', rain: '0%', icon: 'sun' },
+            tip: 'Golden morning light at Amber Fort — start before 10 AM for fewer crowds.',
+            slots: [
+              { slot: 'Morning', time: '09:00 AM', title: 'Amber Fort & Sheesh Mahal', cost: 400, swaps: [{ title: 'Guided Heritage Jeep Tour', cost: 1100 }] },
+              { slot: 'Afternoon', time: '01:30 PM', title: 'Rajasthani Dal Baati Thali', cost: 500, swaps: [{ title: 'Chokhi Dhani Village Feast', cost: 1150 }] },
+              { slot: 'Evening', time: '05:00 PM', title: 'Hawa Mahal & Bapu Bazaar', cost: 300, swaps: [{ title: 'Nahargarh Sunset View', cost: 450 }] }
+            ]
+          },
+          {
+            weather: { temp: '23°C', cond: 'Clear', rain: '5%', icon: 'sun' },
+            tip: 'Chilly desert breeze after 7 PM — carry a light shawl.',
+            slots: [
+              { slot: 'Morning', time: '09:30 AM', title: 'City Palace & Jantar Mantar', cost: 500, swaps: [{ title: 'Block-Print Textile Workshop', cost: 700 }] },
+              { slot: 'Afternoon', time: '01:30 PM', title: 'LMB Kachori & Lassi Break', cost: 300, swaps: [] },
+              { slot: 'Evening', time: '05:30 PM', title: 'Jal Mahal Evening Promenade', cost: 150, swaps: [] }
+            ]
+          },
+          {
+            weather: { temp: '25°C', cond: 'Partly Cloudy', rain: '10%', icon: 'cloud-sun' },
+            tip: 'Easy relaxed morning for Johari Bazaar souvenirs.',
+            slots: [
+              { slot: 'Morning', time: '09:00 AM', title: 'Patrika Gate Photo Stop', cost: 100, swaps: [] },
+              { slot: 'Afternoon', time: '12:30 PM', title: 'Blue Pottery & Handicrafts', cost: 400, swaps: [] },
+              { slot: 'Evening', time: '04:30 PM', title: 'Return Transfer to Station', cost: 150, swaps: [] }
+            ]
+          }
+        ]
+      },
+      Manali: {
+        state: 'Himachal Pradesh',
+        hub: 'CDG / IXC',
+        weatherSummary: '6°C–9°C · Crisp & Snow Chances',
+        weatherAlert: 'Light snow showers expected at Solang Valley on Day 1—pack thermal layers and waterproof shoes.',
+        transferBus: { name: 'HRTC Volvo Highway Express', route: 'Chandigarh ISBT → Manali', dep: '10:30 AM', arr: '07:30 PM', dur: '9h', buffer: '55 min buffer', boarding: 'Sector 43 ISBT Bay 7', price: 1150 },
+        lastMile: { name: 'Local River-side Auto / Cab', route: 'Volvo Stand → Old Manali', dep: '07:45 PM', arr: '08:00 PM', dur: '15m', buffer: '15 min buffer', price: 150 },
+        trains: [
+          { id: 'mt1', number: '12311', name: 'Netaji Express (Kalka Mail)', from: 'HWH', to: 'CDG', dep: '21:55', arr: '03:00', dur: '29h 05m', quota: 'GN', pnr: '812-4410293', status: 'CNF / B3 / 21', classes: { 'SL': 720, '3A': 1850, '2A': 2680, 'CC': 1380 } }
+        ],
+        flights: [
+          { id: 'mf1', carrier: 'IndiGo', code: '6E-401', from: 'CCU', to: 'IXC', dep: '06:30', arr: '09:05', dur: '2h 35m', stops: 'Non-stop', baggage: '15 kg check-in', price: 4600 }
+        ],
+        buses: [
+          { id: 'mb1', name: 'Zingbus Volvo Semi-Sleeper', route: 'Delhi → Manali', dep: '19:30', arr: '08:00', dur: '12h 30m', boarding: 'Majnu Ka Tilla', rating: '4.7', price: 1350 }
+        ],
+        hotels: [
+          { id: 'mh1', name: 'Old Manali River Hostel', area: 'Old Manali', tier: 'Budget', rating: '4.6', price: 950 },
+          { id: 'mh2', name: 'Apple Blossom Boutique', area: 'Mall Road', tier: 'Comfort', rating: '4.7', price: 2800 },
+          { id: 'mh3', name: 'Himalayan Cedar Spa Resort', area: 'Log Huts Area', tier: 'Luxury', rating: '4.9', price: 7400 }
+        ],
+        days: [
+          {
+            weather: { temp: '6°C', cond: 'Snow Showers', rain: '65%', icon: 'snowflake' },
+            tip: 'Dress in layers for Solang Valley & Atal Tunnel.',
+            slots: [
+              { slot: 'Morning', time: '08:30 AM', title: 'Solang Valley & Atal Tunnel', cost: 1100, swaps: [{ title: 'Tandem Paragliding', cost: 2400 }] },
+              { slot: 'Afternoon', time: '01:30 PM', title: 'Café 1947 Riverside Lunch', cost: 650, swaps: [{ title: 'Local Siddu & Chai', cost: 200 }] },
+              { slot: 'Evening', time: '05:00 PM', title: 'Hadimba Devi Cedar Walk', cost: 150, swaps: [] }
+            ]
+          },
+          {
+            weather: { temp: '9°C', cond: 'Sunny', rain: '10%', icon: 'sun' },
+            tip: 'Bright alpine sun — great day for Old Manali cafés.',
+            slots: [
+              { slot: 'Morning', time: '09:30 AM', title: 'Vashisht Hot Springs', cost: 200, swaps: [] },
+              { slot: 'Afternoon', time: '01:00 PM', title: 'Mall Road Trout Lunch', cost: 600, swaps: [] },
+              { slot: 'Evening', time: '06:00 PM', title: 'Bonfire & Return Volvo Prep', cost: 200, swaps: [] }
+            ]
+          },
+          {
+            weather: { temp: '8°C', cond: 'Partly Cloudy', rain: '20%', icon: 'cloud-sun' },
+            tip: 'Easy scenic morning before highway descent.',
+            slots: [
+              { slot: 'Morning', time: '09:00 AM', title: 'Manu Temple & Bakery Stop', cost: 250, swaps: [] },
+              { slot: 'Afternoon', time: '12:30 PM', title: 'Souvenir Woollens Market', cost: 400, swaps: [] },
+              { slot: 'Evening', time: '05:00 PM', title: 'Depart via HRTC Volvo', cost: 150, swaps: [] }
+            ]
+          }
+        ]
+      },
+      Kerala: {
+        state: 'Kerala',
+        hub: 'COK / ERS',
+        weatherSummary: '24°C–28°C · Tropical Breeze',
+        weatherAlert: 'Passing tropical shower possible in Munnar hills—carry a compact umbrella for tea estate walks.',
+        transferBus: { name: 'KSRTC Low-Floor AC Shuttle', route: 'COK / ERS → Munnar Hills', dep: '11:30 AM', arr: '03:15 PM', dur: '3h 45m', buffer: '40 min buffer', boarding: 'Ernakulam KSRTC Stand', price: 320 },
+        lastMile: { name: 'Local Hill Cab / Auto', route: 'Munnar Town → Tea Estate Stay', dep: '03:35 PM', arr: '03:55 PM', dur: '20m', buffer: '20 min buffer', price: 250 },
+        trains: [
+          { id: 'kt1', number: '12660', name: 'Gurudev SF Express', from: 'SHM', to: 'ERS', dep: '23:05', arr: '16:30', dur: '41h 25m', quota: 'GN', pnr: '458-9920144', status: 'CNF / B5 / 12', classes: { 'SL': 810, '3A': 2120, '2A': 3050, 'CC': 1590 } }
+        ],
+        flights: [
+          { id: 'kf1', carrier: 'IndiGo', code: '6E-842', from: 'CCU', to: 'COK', dep: '07:50', arr: '10:45', dur: '2h 55m', stops: 'Non-stop', baggage: '15 kg check-in', price: 4850 }
+        ],
+        buses: [
+          { id: 'kb1', name: 'KSRTC Swift AC Sleeper', route: 'Bengaluru → Kochi', dep: '20:00', arr: '06:30', dur: '10h 30m', boarding: 'Shanthinagar TTMC', rating: '4.5', price: 1180 }
+        ],
+        hotels: [
+          { id: 'kh1', name: 'Munnar Misty Valley Stay', area: 'Munnar', tier: 'Budget', rating: '4.5', price: 1350 },
+          { id: 'kh2', name: 'Backwater Lagoon Boutique', area: 'Alleppey', tier: 'Comfort', rating: '4.8', price: 3100 },
+          { id: 'kh3', name: 'Tea Canopy Heritage Resort', area: 'Pallivasal', tier: 'Luxury', rating: '4.9', price: 7600 }
+        ],
+        days: [
+          {
+            weather: { temp: '24°C', cond: 'Misty Hills', rain: '35%', icon: 'cloud-sun' },
+            tip: 'Cooler in Munnar tea hills — light rain jacket recommended.',
+            slots: [
+              { slot: 'Morning', time: '09:30 AM', title: 'Kolukkumalai Tea Estate Drive', cost: 450, swaps: [{ title: 'Tea Museum & Tasting', cost: 250 }] },
+              { slot: 'Afternoon', time: '01:30 PM', title: 'Traditional Kerala Sadya Meal', cost: 450, swaps: [] },
+              { slot: 'Evening', time: '05:30 PM', title: 'Kathakali Cultural Performance', cost: 400, swaps: [] }
+            ]
+          },
+          {
+            weather: { temp: '28°C', cond: 'Sunny', rain: '15%', icon: 'sun' },
+            tip: 'Calm backwater weather — ideal for an afternoon shikara ride.',
+            slots: [
+              { slot: 'Morning', time: '09:00 AM', title: 'Drive to Alleppey Backwaters', cost: 600, swaps: [] },
+              { slot: 'Afternoon', time: '01:00 PM', title: 'Houseboat Lunch & Lagoon Cruise', cost: 1100, swaps: [{ title: 'Shikara Canoe Sunset Ride', cost: 500 }] },
+              { slot: 'Evening', time: '05:30 PM', title: 'Marari Beach Sunset Walk', cost: 150, swaps: [] }
+            ]
+          },
+          {
+            weather: { temp: '27°C', cond: 'Breezy', rain: '20%', icon: 'wind' },
+            tip: 'Relaxed coastal morning before Kochi departure.',
+            slots: [
+              { slot: 'Morning', time: '09:00 AM', title: 'Fort Kochi Chinese Fishing Nets', cost: 250, swaps: [] },
+              { slot: 'Afternoon', time: '12:30 PM', title: 'Spice Market & Café Lunch', cost: 450, swaps: [] },
+              { slot: 'Evening', time: '04:30 PM', title: 'Return Airport/Station Shuttle', cost: 200, swaps: [] }
+            ]
+          }
+        ]
+      }
+    };
+
+    // ==================== APP STATE ====================
+    const tomorrow = new Date(Date.now() + 86400000 * 7).toISOString().split('T')[0];
+
+    let state = {
+      activeView: 'overview',      // 'overview' | 'itinerary' | 'bookings' | 'saved'
+      activeBookingTab: 'connected', // 'connected' | 'trains' | 'flights' | 'buses' | 'hotels'
+      activeDayIndex: 0,
+      origin: 'Kolkata',
+      destination: 'Darjeeling',
+      startDate: tomorrow,
+      days: 3,
+      travelers: 2,
+      budget: 15000,
+      selectedTrainClass: '3A',
+      selectedTransport: null,     // { type: 'trains' | 'flights' | 'buses', item }
+      selectedHotel: null,
+      itineraryDays: [],
+      savedTrips: []
+    };
+
+    try {
+      const stored = JSON.parse(localStorage.getItem('yatraai_clean_saved') || '[]');
+      if (Array.isArray(stored)) state.savedTrips = stored;
+    } catch (e) {}
+
+    // ==================== UTILITIES ====================
+    const fmt = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-charcoal text-white border-l-4 border-terracotta text-xs font-semibold shadow-lg view-enter';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function getUnitTransportCost() {
+      if (!state.selectedTransport) return 0;
+      const { type, item } = state.selectedTransport;
+      if (type === 'trains') return item.classes[state.selectedTrainClass] || item.classes['3A'] || 965;
+      return item.price;
+    }
+
+    function calcTotals() {
+      const d = DESTINATIONS[state.destination];
+      const leg1 = getUnitTransportCost() * state.travelers;
+      const leg2 = d.transferBus.price * state.travelers;
+      const leg3 = d.lastMile.price * state.travelers;
+      const nights = Math.max(1, state.days - 1);
+      const rooms = Math.ceil(state.travelers / 2);
+      const hotel = state.selectedHotel ? state.selectedHotel.price * nights * rooms : 0;
+      let activities = 0;
+      state.itineraryDays.forEach(day => {
+        day.slots.forEach(s => { activities += s.cost * state.travelers; });
+      });
+      const transitAndStay = leg1 + leg2 + leg3 + hotel;
+      const total = transitAndStay + activities;
+      return { leg1, leg2, leg3, hotel, activities, transitAndStay, total, nights, rooms };
+    }
+
+    // ==================== DATA INITIALIZATION ====================
+    function loadDestination(dest, opts = {}) {
+      state.destination = dest;
+      if (opts.days) state.days = Number(opts.days);
+      if (opts.budget) state.budget = Number(opts.budget);
+      if (opts.travelers) state.travelers = Number(opts.travelers);
+      if (opts.startDate) state.startDate = opts.startDate;
+
+      const d = DESTINATIONS[dest];
+      // Smart auto-match based on budget
+      if (state.budget >= 21000 && d.flights.length) {
+        state.selectedTransport = { type: 'flights', item: d.flights[0] };
+      } else {
+        state.selectedTransport = { type: 'trains', item: d.trains[0] };
+      }
+      state.selectedTrainClass = '3A';
+      state.selectedHotel = state.budget >= 22000 && d.hotels[1] ? d.hotels[1] : d.hotels[0];
+      state.activeDayIndex = 0;
+
+      buildItineraryDays();
+      syncPlannerInputs();
+      renderAll();
+    }
+
+    function buildItineraryDays() {
+      const d = DESTINATIONS[state.destination];
+      state.itineraryDays = [];
+      for (let i = 0; i < state.days; i++) {
+        const tmpl = d.days[i % d.days.length];
+        state.itineraryDays.push({
+          dayNum: i + 1,
+          weather: { ...tmpl.weather },
+          tip: tmpl.tip,
+          slots: tmpl.slots.map(s => ({
+            ...s,
+            swaps: (s.swaps || []).map(sw => ({ ...sw }))
+          }))
+        });
+      }
+      if (state.activeDayIndex >= state.days) state.activeDayIndex = 0;
+    }
+
+    function syncPlannerInputs() {
+      document.getElementById('plan-dest').value = state.destination;
+      document.getElementById('plan-date').value = state.startDate;
+      document.getElementById('plan-days').value = state.days;
+      document.getElementById('lbl-plan-days').textContent = `${state.days} Days`;
+      document.getElementById('plan-pax').value = String(state.travelers);
+      document.getElementById('plan-budget').value = state.budget;
+      document.getElementById('lbl-plan-budget').textContent = fmt(state.budget);
+      document.getElementById('nav-saved-count').textContent = state.savedTrips.length;
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchView(view) {
+      state.activeView = view;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('view-enter');
+        void target.offsetWidth;
+        target.classList.add('view-enter');
+      }
+
+      // Sticky bar only on bookings view
+      document.getElementById('bookings-sticky-bar').classList.toggle('hidden', view !== 'bookings');
+
+      // Update Desktop Nav Tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `nav-tab px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
+          active ? 'bg-white text-terracotta shadow-sm border border-stonewarm/80' : 'text-muted hover:text-charcoal'
+        }`;
+      });
+      // Update Mobile Nav Tabs
+      document.querySelectorAll('.nav-tab-m').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `nav-tab-m flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
+          active ? 'bg-sand text-terracotta border border-stonewarm' : 'text-muted'
+        }`;
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function switchBookingTab(tab) {
+      state.activeBookingTab = tab;
+      renderBookingsView();
+      lucide.createIcons();
+    }
+
+    // ==================== PLANNER HANDLERS ====================
+    function onPlannerChange() {
+      const dest = document.getElementById('plan-dest').value;
+      state.startDate = document.getElementById('plan-date').value || tomorrow;
+      state.travelers = Number(document.getElementById('plan-pax').value);
+      if (dest !== state.destination) {
+        loadDestination(dest);
+      } else {
+        renderAll();
+      }
+    }
+
+    function onPlannerDaysInput(val) {
+      state.days = Number(val);
+      document.getElementById('lbl-plan-days').textContent = `${state.days} Days`;
+      buildItineraryDays();
+      renderAll();
+    }
+
+    function onPlannerBudgetInput(val) {
+      state.budget = Number(val);
+      document.getElementById('lbl-plan-budget').textContent = fmt(state.budget);
+      renderBudgetMeter();
+      renderOverviewSnapshot();
+    }
+
+    function planMyTrip() {
+      showToast(`${state.destination} trip planned for ${state.days} days!`);
+      switchView('itinerary');
+    }
+
+    function applyPreset(dest, budget, days) {
+      loadDestination(dest, { budget, days, travelers: 2 });
+      showToast(`Loaded ${dest} (${fmt(budget)} · ${days} days)`);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      renderBudgetMeter();
+      renderOverviewSnapshot();
+      renderItineraryView();
+      renderBookingsView();
+      renderSavedView();
+      lucide.createIcons();
+    }
+
+    function renderBudgetMeter() {
+      const t = calcTotals();
+      const within = t.total <= state.budget;
+      document.getElementById('nav-budget-meter').textContent = `${fmt(t.total)} / ${fmt(state.budget)}`;
+      document.getElementById('meter-dot').className = `w-2 h-2 rounded-full ${within ? 'bg-sage' : 'bg-terracotta'}`;
+    }
+
+    function renderOverviewSnapshot() {
+      const d = DESTINATIONS[state.destination];
+      const t = calcTotals();
+      const diff = state.budget - t.total;
+      const pct = Math.min(100, Math.round((t.total / Math.max(1, state.budget)) * 100));
+      const leg1Label = state.selectedTransport
+        ? (state.selectedTransport.type === 'trains' ? `IRCTC ${state.selectedTransport.item.number}` : state.selectedTransport.type === 'flights' ? state.selectedTransport.item.carrier : 'AC Bus')
+        : 'Transit';
+
+      document.getElementById('overview-snapshot-grid').innerHTML = `
+        <!-- Card 1: Total Cost vs Budget -->
+        <div class="bg-white rounded-2xl border border-stonewarm p-5 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold text-muted mb-2">
+              <span>Estimated Cost</span>
+              <i data-lucide="wallet" class="w-4 h-4 text-terracotta"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-charcoal font-display">${fmt(t.total)}</div>
+            <div class="mt-3 w-full h-2 bg-stonewarm rounded-full overflow-hidden">
+              <div class="h-full ${diff >= 0 ? 'bg-sage' : 'bg-terracotta'} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <div class="text-xs font-semibold mt-2 ${diff >= 0 ? 'text-sage' : 'text-terracotta'}">
+              ${diff >= 0 ? `${fmt(diff)} under budget` : `${fmt(Math.abs(diff))} over budget`}
+            </div>
+          </div>
+          <button onclick="switchView('bookings')" class="mt-4 text-xs font-bold text-terracotta hover:underline flex items-center gap-1 self-start">
+            Adjust bookings <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Card 2: Connected Route Chain -->
+        <div class="bg-white rounded-2xl border border-stonewarm p-5 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold text-muted mb-2">
+              <span>Connected Route</span>
+              <i data-lucide="route" class="w-4 h-4 text-terracotta"></i>
+            </div>
+            <div class="text-sm font-bold text-charcoal leading-relaxed">
+              Kolkata → ${leg1Label} → Shuttle → Hotel
+            </div>
+            <div class="text-xs text-muted mt-2">Door-to-door transfers synced with buffer protection.</div>
+          </div>
+          <button onclick="switchView('bookings'); switchBookingTab('connected')" class="mt-4 text-xs font-bold text-terracotta hover:underline flex items-center gap-1 self-start">
+            View route legs <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Card 3: Weather Outlook -->
+        <div class="bg-white rounded-2xl border border-stonewarm p-5 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold text-muted mb-2">
+              <span>Weather Outlook</span>
+              <i data-lucide="cloud-sun" class="w-4 h-4 text-terracotta"></i>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sand border border-stonewarm text-xs font-bold text-charcoal mt-1">
+              ${d.weatherSummary}
+            </div>
+            <div class="text-xs text-muted mt-2.5">Smart indoor swaps ready for rain or peak sun.</div>
+          </div>
+          <button onclick="switchView('itinerary')" class="mt-4 text-xs font-bold text-terracotta hover:underline flex items-center gap-1 self-start">
+            See daily tips <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Card 4: Duration & Stay -->
+        <div class="bg-white rounded-2xl border border-stonewarm p-5 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold text-muted mb-2">
+              <span>Day-by-Day Plan</span>
+              <i data-lucide="calendar-days" class="w-4 h-4 text-terracotta"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-charcoal font-display">${state.days} Days</div>
+            <div class="text-xs text-muted mt-2">${t.nights} nights · ${state.travelers} travelers · ${state.selectedHotel ? state.selectedHotel.tier : 'Comfort'} stay</div>
+          </div>
+          <button onclick="switchView('itinerary')" class="mt-4 text-xs font-bold text-terracotta hover:underline flex items-center gap-1 self-start">
+            Open itinerary <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderItineraryView() {
+      const d = DESTINATIONS[state.destination];
+      document.getElementById('itin-heading').textContent = `${state.destination} Itinerary`;
+      document.getElementById('itin-subheading').textContent = `${state.days} Days · ${state.travelers} Travelers · Starting ${state.startDate}`;
+
+      document.getElementById('itin-weather-banner').innerHTML = `
+        <i data-lucide="cloud-sun" class="w-5 h-5 text-terracotta shrink-0 mt-0.5"></i>
+        <div class="text-xs sm:text-sm text-charcoal leading-relaxed">
+          <strong class="text-terracotta">Weather Alert (${d.weatherSummary}):</strong> ${d.weatherAlert}
+        </div>
+      `;
+
+      // Day selector pills
+      document.getElementById('itin-day-pills').innerHTML = state.itineraryDays.map((day, idx) => {
+        const active = idx === state.activeDayIndex;
+        return `
+          <button onclick="selectItineraryDay(${idx})" class="px-4 py-2 rounded-full text-xs font-bold border transition whitespace-nowrap flex items-center gap-1.5 ${
+            active ? 'bg-terracotta text-white border-terracotta shadow-sm' : 'bg-white text-charcoal border-stonewarm hover:border-terracotta'
+          }">
+            Day ${day.dayNum}
+            <span class="${active ? 'text-orange-100' : 'text-muted'} font-medium">${day.weather.temp}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Active Day Timeline (ONLY ONE DAY SHOWN)
+      const day = state.itineraryDays[state.activeDayIndex] || state.itineraryDays[0];
+      const dayCost = day.slots.reduce((sum, s) => sum + s.cost * state.travelers, 0);
+
+      document.getElementById('itin-active-day-container').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-stonewarm">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-xl font-extrabold text-charcoal">Day ${day.dayNum}</h3>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sand border border-stonewarm text-xs font-semibold text-charcoal">
+                <i data-lucide="${day.weather.icon}" class="w-3.5 h-3.5 text-terracotta"></i>
+                ${day.weather.temp} · ${day.weather.cond} (${day.weather.rain} rain)
+              </span>
+            </div>
+            <p class="text-xs text-muted mt-1.5 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-terracotta"></i>
+              ${day.tip}
+            </p>
+          </div>
+          <div class="text-left sm:text-right shrink-0">
+            <div class="text-[11px] font-semibold text-muted uppercase">Day Activities</div>
+            <div class="text-lg font-extrabold text-charcoal font-display">${fmt(dayCost)}</div>
+          </div>
+        </div>
+
+        <div class="mt-6 relative pl-7 space-y-5 before:content-[''] before:absolute before:left-[9px] before:top-3 before:bottom-3 before:w-0.5 before:bg-stonewarm">
+          ${day.slots.map((s, sIdx) => `
+            <div class="relative rounded-2xl border border-stonewarm bg-sand/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-terracotta/50 transition">
+              <div class="absolute -left-[27px] top-6 w-4 h-4 rounded-full bg-white border-4 border-terracotta"></div>
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted mb-1">
+                  <span class="text-terracotta">${s.slot}</span>
+                  <span>·</span>
+                  <span>${s.time}</span>
+                </div>
+                <h4 class="text-base font-bold text-charcoal">${s.title}</h4>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                <div class="text-right">
+                  <div class="text-sm font-extrabold text-charcoal">${fmt(s.cost * state.travelers)}</div>
+                  <div class="text-[11px] text-muted">${fmt(s.cost)} / person</div>
+                </div>
+                ${s.swaps && s.swaps.length ? `
+                  <button onclick="openSwapModal(${state.activeDayIndex}, ${sIdx})" class="px-3.5 py-2 rounded-xl bg-white hover:bg-terracotta hover:text-white border border-stonewarm text-xs font-bold text-charcoal transition">
+                    Swap Activity
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function selectItineraryDay(idx) {
+      state.activeDayIndex = idx;
+      renderItineraryView();
+      lucide.createIcons();
+    }
+
+    function renderBookingsView() {
+      const d = DESTINATIONS[state.destination];
+      const t = calcTotals();
+      document.getElementById('book-heading').textContent = `Bookings for ${state.destination}`;
+
+      // Update sub-tabs
+      document.querySelectorAll('.btab').forEach(btn => {
+        const active = btn.dataset.btab === state.activeBookingTab;
+        btn.className = `btab px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+          active ? 'bg-charcoal text-white shadow-sm' : 'text-muted hover:text-charcoal hover:bg-sand'
+        }`;
+      });
+
+      // Sticky bar update
+      document.getElementById('sticky-locked-total').textContent = fmt(t.transitAndStay);
+      const diff = state.budget - t.total;
+      const note = document.getElementById('sticky-budget-note');
+      note.textContent = diff >= 0 ? `${fmt(diff)} under total budget` : `${fmt(Math.abs(diff))} over total budget`;
+      note.className = `text-xs font-semibold ${diff >= 0 ? 'text-sage' : 'text-terracotta'}`;
+
+      const box = document.getElementById('bookings-content');
+      const tab = state.activeBookingTab;
+
+      if (tab === 'connected') {
+        const leg1 = state.selectedTransport.item;
+        const leg1Title = state.selectedTransport.type === 'trains'
+          ? `IRCTC #${leg1.number} · ${leg1.name} (${state.selectedTrainClass})`
+          : state.selectedTransport.type === 'flights'
+            ? `${leg1.carrier} ${leg1.code} Flight`
+            : leg1.name;
+        const leg1Icon = state.selectedTransport.type === 'trains' ? 'train-front' : state.selectedTransport.type === 'flights' ? 'plane' : 'bus';
+        const leg1Route = leg1.from ? `${leg1.from} → ${leg1.to}` : leg1.route;
+
+        const legs = [
+          { num: 1, tag: 'Mainline Transit', icon: leg1Icon, title: leg1Title, route: leg1Route, time: `${leg1.dep} → ${leg1.arr} · ${leg1.dur}`, buffer: d.transferBus.buffer, price: t.leg1 },
+          { num: 2, tag: 'Transfer Shuttle Bus', icon: 'bus', title: d.transferBus.name, route: d.transferBus.route, time: `${d.transferBus.dep} → ${d.transferBus.arr} · ${d.transferBus.dur}`, buffer: d.lastMile.buffer, price: t.leg2 },
+          { num: 3, tag: 'Last-Mile Transit', icon: 'car', title: d.lastMile.name, route: d.lastMile.route, time: `${d.lastMile.dep} → ${d.lastMile.arr} · ${d.lastMile.dur}`, buffer: 'Direct hotel drop', price: t.leg3 },
+          { num: 4, tag: `Hotel Stay · ${t.nights} Nights`, icon: 'hotel', title: state.selectedHotel.name, route: `${state.selectedHotel.area} · ${state.selectedHotel.tier}`, time: `${t.rooms} room(s) · ★ ${state.selectedHotel.rating}`, buffer: null, price: t.hotel }
+        ];
+
+        box.innerHTML = `
+          <div class="bg-white rounded-3xl border border-stonewarm p-6 sm:p-8 shadow-sm">
+            <div class="relative pl-8 space-y-5 before:content-[''] before:absolute before:left-[13px] before:top-4 before:bottom-6 before:w-0.5 before:bg-stonewarm">
+              ${legs.map(l => `
+                <div class="relative rounded-2xl border border-stonewarm bg-sand/40 p-4 sm:p-5">
+                  <div class="absolute -left-[32px] top-5 w-7 h-7 rounded-full ${l.num === 4 ? 'bg-sage' : 'bg-terracotta'} text-white text-xs font-bold flex items-center justify-center ring-4 ring-white">${l.num}</div>
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 rounded bg-white border border-stonewarm text-[10px] font-bold text-muted uppercase">${l.tag}</span>
+                        <span class="text-xs font-semibold text-terracotta flex items-center gap-1"><i data-lucide="${l.icon}" class="w-3.5 h-3.5"></i> ${l.route}</span>
+                      </div>
+                      <h4 class="text-base font-bold text-charcoal">${l.title}</h4>
+                      <p class="text-xs text-muted mt-0.5">${l.time}</p>
+                    </div>
+                    <div class="text-left sm:text-right shrink-0">
+                      <div class="text-base font-extrabold text-charcoal">${fmt(l.price)}</div>
+                      <div class="text-[11px] text-muted">for ${state.travelers} pax</div>
+                    </div>
+                  </div>
+                  ${l.buffer ? `<div class="mt-3 pt-2.5 border-t border-stonewarm/70 text-xs font-semibold text-sage flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Buffer protected: ${l.buffer}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (tab === 'trains') {
+        box.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-stonewarm p-4 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs font-bold text-muted">IRCTC Travel Class:</span>
+              <div class="flex gap-2">
+                ${['SL', '3A', '2A', 'CC'].map(cls => `
+                  <button onclick="selectTrainClass('${cls}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                    state.selectedTrainClass === cls ? 'bg-terracotta text-white border-terracotta' : 'bg-sand text-charcoal border-stonewarm hover:border-terracotta'
+                  }">${cls}</button>
+                `).join('')}
+              </div>
+            </div>
+            ${d.trains.map(tr => {
+              const selected = state.selectedTransport && state.selectedTransport.type === 'trains' && state.selectedTransport.item.id === tr.id;
+              const price = tr.classes[state.selectedTrainClass];
+              return `
+                <div class="bg-white rounded-2xl border ${selected ? 'border-terracotta ring-1 ring-terracotta/20' : 'border-stonewarm'} p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span class="px-2 py-0.5 rounded bg-charcoal text-white text-[11px] font-bold font-mono">#${tr.number}</span>
+                      <span class="px-2 py-0.5 rounded bg-terracotta-soft border border-terracotta-border/60 text-terracotta text-[11px] font-bold">Quota: ${tr.quota}</span>
+                      <span class="px-2 py-0.5 rounded bg-sage-soft border border-sage-border text-sage text-[11px] font-bold">${tr.status}</span>
+                    </div>
+                    <h4 class="text-base font-bold text-charcoal">${tr.name}</h4>
+                    <div class="text-xs text-muted mt-1">${tr.from} ${tr.dep} → ${tr.to} ${tr.arr} · ${tr.dur}</div>
+                    <button onclick="showToast('PNR ${tr.pnr}: ${tr.status} (Confirmed)')" class="mt-2.5 text-xs font-semibold text-terracotta hover:underline inline-flex items-center gap-1">
+                      <i data-lucide="search-check" class="w-3.5 h-3.5"></i> Check PNR (${tr.pnr})
+                    </button>
+                  </div>
+                  <div class="flex md:flex-col items-center md:items-end justify-between gap-3 shrink-0">
+                    <div class="text-right">
+                      <div class="text-lg font-extrabold text-charcoal">${fmt(price)}<span class="text-xs font-normal text-muted">/p</span></div>
+                      <div class="text-[11px] text-muted">${state.selectedTrainClass} · ${fmt(price * state.travelers)} total</div>
+                    </div>
+                    <button onclick="selectTransport('trains', '${tr.id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${selected ? 'bg-sage text-white' : 'bg-charcoal hover:bg-neutral-800 text-white'}">
+                      ${selected ? '✓ Locked In' : 'Lock Train'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (tab === 'flights') {
+        box.innerHTML = `<div class="space-y-4">` + d.flights.map(fl => {
+          const selected = state.selectedTransport && state.selectedTransport.type === 'flights' && state.selectedTransport.item.id === fl.id;
+          return `
+            <div class="bg-white rounded-2xl border ${selected ? 'border-terracotta ring-1 ring-terracotta/20' : 'border-stonewarm'} p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-base font-bold text-charcoal">${fl.carrier}</span>
+                  <span class="text-xs font-mono text-muted">${fl.code}</span>
+                  <span class="px-2 py-0.5 rounded bg-sage-soft text-sage text-[10px] font-bold">${fl.stops}</span>
+                </div>
+                <div class="text-xs text-muted">${fl.from} ${fl.dep} → ${fl.to} ${fl.arr} · ${fl.dur}</div>
+                <div class="text-xs text-muted mt-1.5 flex items-center gap-1"><i data-lucide="luggage" class="w-3.5 h-3.5"></i> ${fl.baggage}</div>
+              </div>
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
+                <div class="text-right">
+                  <div class="text-lg font-extrabold text-charcoal">${fmt(fl.price)}<span class="text-xs font-normal text-muted">/p</span></div>
+                  <div class="text-[11px] text-muted">${fmt(fl.price * state.travelers)} total</div>
+                </div>
+                <button onclick="selectTransport('flights', '${fl.id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${selected ? 'bg-sage text-white' : 'bg-charcoal hover:bg-neutral-800 text-white'}">
+                  ${selected ? '✓ Locked In' : 'Lock Flight'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      } else if (tab === 'buses') {
+        box.innerHTML = `<div class="space-y-4">` + d.buses.map(b => {
+          const selected = state.selectedTransport && state.selectedTransport.type === 'buses' && state.selectedTransport.item.id === b.id;
+          return `
+            <div class="bg-white rounded-2xl border ${selected ? 'border-terracotta ring-1 ring-terracotta/20' : 'border-stonewarm'} p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h4 class="text-base font-bold text-charcoal">${b.name}</h4>
+                <div class="text-xs text-muted mt-1">${b.route} · ${b.dep} → ${b.arr} (${b.dur})</div>
+                <div class="text-xs text-muted mt-1">Boarding: ${b.boarding} · ★ ${b.rating}</div>
+              </div>
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
+                <div class="text-right">
+                  <div class="text-lg font-extrabold text-charcoal">${fmt(b.price)}<span class="text-xs font-normal text-muted">/p</span></div>
+                  <div class="text-[11px] text-muted">${fmt(b.price * state.travelers)} total</div>
+                </div>
+                <button onclick="selectTransport('buses', '${b.id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${selected ? 'bg-sage text-white' : 'bg-charcoal hover:bg-neutral-800 text-white'}">
+                  ${selected ? '✓ Locked In' : 'Lock Bus'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      } else if (tab === 'hotels') {
+        box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">` + d.hotels.map(h => {
+          const selected = state.selectedHotel && state.selectedHotel.id === h.id;
+          const totalStay = h.price * t.nights * t.rooms;
+          return `
+            <div class="bg-white rounded-2xl border ${selected ? 'border-terracotta ring-1 ring-terracotta/20' : 'border-stonewarm'} p-5 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 rounded bg-sand border border-stonewarm text-[10px] font-bold text-charcoal">${h.tier}</span>
+                  <span class="text-xs font-bold text-amber-700">★ ${h.rating}</span>
+                </div>
+                <h4 class="text-base font-bold text-charcoal">${h.name}</h4>
+                <div class="text-xs text-muted mt-1 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> ${h.area}</div>
+              </div>
+              <div class="pt-3 border-t border-stonewarm flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-base font-extrabold text-charcoal">${fmt(h.price)}<span class="text-[11px] font-normal text-muted">/nt</span></div>
+                  <div class="text-[10px] text-muted">${t.nights} nt = ${fmt(totalStay)}</div>
+                </div>
+                <button onclick="selectHotel('${h.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${selected ? 'bg-sage text-white' : 'bg-charcoal hover:bg-neutral-800 text-white'}">
+                  ${selected ? '✓ Locked' : 'Lock Stay'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+    }
+
+    function selectTrainClass(cls) {
+      state.selectedTrainClass = cls;
+      renderAll();
+    }
+
+    function selectTransport(type, id) {
+      const item = DESTINATIONS[state.destination][type].find(x => x.id === id);
+      if (!item) return;
+      state.selectedTransport = { type, item };
+      renderAll();
+      showToast(`Locked ${item.carrier || item.name}`);
+    }
+
+    function selectHotel(id) {
+      const h = DESTINATIONS[state.destination].hotels.find(x => x.id === id);
+      if (!h) return;
+      state.selectedHotel = h;
+      renderAll();
+      showToast(`Locked stay at ${h.name}`);
+    }
+
+    // ==================== SAVED TRIPS ====================
+    function saveCurrentTrip() {
+      const t = calcTotals();
+      state.savedTrips.unshift({
+        id: Date.now(),
+        destination: state.destination,
+        days: state.days,
+        budget: state.budget,
+        travelers: state.travelers,
+        startDate: state.startDate,
+        total: t.total,
+        savedAt: new Date().toLocaleDateString('en-IN')
+      });
+      try { localStorage.setItem('yatraai_clean_saved', JSON.stringify(state.savedTrips)); } catch (e) {}
+      syncPlannerInputs();
+      renderSavedView();
+      showToast(`Saved ${state.destination} trip to browser!`);
+    }
+
+    function renderSavedView() {
+      const grid = document.getElementById('saved-trips-grid');
+      if (!state.savedTrips.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-stonewarm p-12 text-center">
+            <i data-lucide="bookmark" class="w-8 h-8 text-muted mx-auto mb-3"></i>
+            <h3 class="text-base font-bold text-charcoal">No saved trips yet</h3>
+            <p class="text-xs text-muted mt-1">Click "Save Current Trip" to keep plans here for instant comparison.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = state.savedTrips.map((tr, i) => `
+        <div class="bg-white rounded-2xl border border-stonewarm p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-semibold text-muted mb-1">
+              <span>Saved ${tr.savedAt}</span>
+              <span>${tr.days} Days · ${tr.travelers} Pax</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-charcoal">${tr.destination}</h3>
+            <div class="text-xs text-muted mt-1">Estimated: <strong class="text-charcoal">${fmt(tr.total)}</strong> / Budget: ${fmt(tr.budget)}</div>
+          </div>
+          <div class="flex items-center gap-2 pt-3 border-t border-stonewarm">
+            <button onclick="loadSavedTrip(${i})" class="flex-1 py-2 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold transition">Load Trip</button>
+            <button onclick="deleteSavedTrip(${i})" class="px-3.5 py-2 rounded-xl bg-sand hover:bg-stonewarm border border-stonewarm text-xs font-bold text-muted hover:text-charcoal transition">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadSavedTrip(idx) {
+      const tr = state.savedTrips[idx];
+      if (!tr) return;
+      loadDestination(tr.destination, { days: tr.days, budget: tr.budget, travelers: tr.travelers, startDate: tr.startDate });
+      switchView('overview');
+      showToast(`Loaded ${tr.destination} trip!`);
+    }
+
+    function deleteSavedTrip(idx) {
+      state.savedTrips.splice(idx, 1);
+      try { localStorage.setItem('yatraai_clean_saved', JSON.stringify(state.savedTrips)); } catch (e) {}
+      syncPlannerInputs();
+      renderSavedView();
+      lucide.createIcons();
+    }
+
+    // ==================== MODALS ====================
+    function openSwapModal(dIdx, sIdx) {
+      const slot = state.itineraryDays[dIdx].slots[sIdx];
+      document.getElementById('swap-modal-body').innerHTML = `
+        <div class="text-xs text-muted mb-2">Current: <strong class="text-charcoal">${slot.title}</strong> (${fmt(slot.cost)}/p)</div>
+        ${slot.swaps.map((sw, i) => `
+          <button onclick="applySwap(${dIdx}, ${sIdx}, ${i})" class="w-full text-left p-3.5 rounded-xl border border-stonewarm hover:border-terracotta hover:bg-terracotta-soft/50 transition flex items-center justify-between">
+            <span class="text-xs font-bold text-charcoal">${sw.title}</span>
+            <span class="text-xs font-bold text-terracotta">${fmt(sw.cost)}/p</span>
+          </button>
+        `).join('')}
+      `;
+      document.getElementById('swap-modal').classList.remove('hidden');
+    }
+
+    function applySwap(dIdx, sIdx, swIdx) {
+      const slot = state.itineraryDays[dIdx].slots[sIdx];
+      const next = slot.swaps[swIdx];
+      const prev = { title: slot.title, cost: slot.cost };
+      slot.title = next.title;
+      slot.cost = next.cost;
+      slot.swaps[swIdx] = prev;
+      closeModal('swap-modal');
+      renderAll();
+      showToast(`Swapped to "${next.title}"`);
+    }
+
+    function openETicketModal() {
+      const d = DESTINATIONS[state.destination];
+      const t = calcTotals();
+      const passId = 'YTA-' + Math.floor(100000 + Math.random() * 900000);
+      const pnr = state.selectedTransport.type === 'trains' ? state.selectedTransport.item.pnr : '642-8819204';
+      const legRef = state.selectedTransport.type === 'flights'
+        ? `${state.selectedTransport.item.code} · CONFIRMED`
+        : state.selectedTransport.type === 'trains'
+          ? `IRCTC ${state.selectedTransport.item.number} (${state.selectedTrainClass})`
+          : `${state.selectedTransport.item.name.split(' ')[0]} AC Bus`;
+
+      document.getElementById('eticket-subtitle').textContent = `Pass ID: ${passId} · ${state.travelers} Travelers`;
+      document.getElementById('eticket-body').innerHTML = `
+        <div class="rounded-2xl border-2 border-dashed border-terracotta/50 bg-sand p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-stonewarm pb-3">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-muted">Unified Connected Pass</div>
+              <div class="text-lg font-extrabold text-charcoal">${state.origin} → ${state.destination}</div>
+            </div>
+            <div class="w-14 h-14 rounded-xl bg-white border border-stonewarm flex items-center justify-center">
+              <i data-lucide="qr-code" class="w-9 h-9 text-charcoal"></i>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-white rounded-xl p-3 border border-stonewarm">
+              <div class="text-[10px] font-bold text-muted uppercase">IRCTC PNR</div>
+              <div class="font-mono font-bold text-charcoal mt-0.5">${pnr}</div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-stonewarm">
+              <div class="text-[10px] font-bold text-muted uppercase">Mainline Leg</div>
+              <div class="font-bold text-charcoal mt-0.5">${legRef}</div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-stonewarm">
+              <div class="text-[10px] font-bold text-muted uppercase">Shuttle Bus</div>
+              <div class="font-bold text-charcoal mt-0.5">${d.transferBus.dep} · Seats 12A,12B</div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-stonewarm">
+              <div class="text-[10px] font-bold text-muted uppercase">Hotel Stay</div>
+              <div class="font-bold text-charcoal mt-0.5 truncate">${state.selectedHotel.name}</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-3 border border-stonewarm flex items-center justify-between">
+            <span class="text-xs font-semibold text-muted">Total Locked Fare</span>
+            <span class="text-base font-extrabold text-sage">${fmt(t.transitAndStay)}</span>
+          </div>
+        </div>
+        <div class="mt-4 flex gap-2">
+          <button onclick="copyPassId('${passId}')" class="flex-1 py-2.5 rounded-xl bg-sand hover:bg-stonewarm border border-stonewarm text-xs font-bold text-charcoal transition">Copy Pass ID</button>
+          <button onclick="closeModal('eticket-modal'); showToast('Connected E-Ticket Pass ready!');" class="flex-1 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-xs font-bold text-white transition">Done</button>
+        </div>
+      `;
+      document.getElementById('eticket-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function copyPassId(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(`Copied ${txt}`);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ==================== BOOT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDestination('Darjeeling', { days: 3, budget: 15000, travelers: 2, startDate: tomorrow });
+      switchView('overview');
+    });
+  </script>
+</body>
+</html>
