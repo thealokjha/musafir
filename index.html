@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YatraAI — Musafir</title>
+  <title>MUSAFIR</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,8 +52,8 @@
   <header class="bg-surface/90 backdrop-blur border-b border-border sticky top-0 z-30 no-print">
     <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
       <button onclick="switchTab('overview')" class="flex items-center gap-2.5 text-left">
-        <div class="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center font-serif font-bold text-sm">Y</div>
-        <span class="font-serif font-bold text-lg tracking-tight">YatraAI</span>
+        <div class="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center font-serif font-bold text-sm">M</div>
+        <span class="font-serif font-bold text-lg tracking-tight">MUSAFIR</span>
       </button>
 
       <nav class="hidden sm:flex items-center gap-8 h-full text-sm">
@@ -93,7 +93,7 @@
           Travel India, connected.
         </h1>
         <p class="text-sm text-muted">
-          Multi-modal routes, stays, and live INR budgets in one calm workspace.
+          Multi-modal routes, stays, and live INR budgets that adapt to you.
         </p>
       </div>
 
@@ -130,10 +130,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
           <div>
             <div class="flex justify-between text-xs mb-2">
-              <span class="text-muted">Budget</span>
+              <span class="text-muted">Budget <span id="tierBadge" class="ml-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sand text-ink border border-border">Comfort</span></span>
               <span id="budgetDisplay" class="font-semibold text-ink">₹15,000</span>
             </div>
-            <input id="budgetSlider" type="range" min="8000" max="50000" step="1000" value="15000" oninput="updatePlanParams()" class="w-full cursor-pointer" />
+            <input id="budgetSlider" type="range" min="8000" max="150000" step="2000" value="15000" oninput="onBudgetSlide()" class="w-full cursor-pointer" />
           </div>
           <div>
             <div class="flex justify-between text-xs mb-2">
@@ -193,7 +193,10 @@
     <!-- ================= 2. ITINERARY ================= -->
     <section id="tab-itinerary" class="hidden max-w-3xl mx-auto space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h2 class="font-serif text-2xl font-bold text-ink">Itinerary</h2>
+        <div class="flex items-center gap-3">
+          <h2 class="font-serif text-2xl font-bold text-ink">Itinerary</h2>
+          <span id="itineraryTier" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sand text-muted border border-border">Comfort Plan</span>
+        </div>
         <div id="dayPills" class="flex flex-wrap gap-2"></div>
       </div>
 
@@ -250,7 +253,7 @@
     <div id="ticketCard" class="bg-surface border border-border rounded-2xl max-w-md w-full p-6 shadow-xl space-y-5">
       <div class="flex items-start justify-between border-b border-border pb-4">
         <div>
-          <span class="text-[10px] font-semibold uppercase tracking-widest text-accent">Connected Pass</span>
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-accent">MUSAFIR Pass</span>
           <h3 id="modalTitle" class="font-serif text-xl font-bold text-ink mt-0.5">Kolkata → Darjeeling</h3>
           <p id="modalPnr" class="text-[11px] text-muted mt-0.5">PNR: 642-8819204</p>
         </div>
@@ -299,32 +302,32 @@
           { name: "Shyamoli AC", route: "Esplanade → Siliguri", price: 880 }
         ],
         hotels: [
-          { name: "Cedar Heritage Inn", area: "Mall Road", rating: "4.4", price: 2200 },
-          { name: "Windamere Boutique", area: "Observatory Hill", rating: "4.7", price: 3600 },
-          { name: "Zostel Darjeeling", area: "Chauk Bazaar", rating: "4.3", price: 900 }
+          { name: "Zostel Darjeeling", area: "Chauk Bazaar", rating: "4.3", price: 900, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
+          { name: "Cedar Heritage Inn", area: "Mall Road", rating: "4.4", price: 2400, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
+          { name: "Mayfair Hill Resort", area: "Observatory Hill", rating: "4.8", price: 9500, img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300&h=200&fit=crop" }
         ],
         plan: [
           { w: "13°C · Light Mist", tip: "Carry light woolens.", items: [
-            { t: "09:30 AM", title: "Glenary's Breakfast", c: 400, alt: "Keventers Brunch" },
-            { t: "01:00 PM", title: "Toy Train Joyride", c: 1000, alt: "Padmaja Naidu Zoo" },
-            { t: "05:00 PM", title: "Mall Road Walk", c: 0, alt: "Mahakal Temple" }
+            { t: "09:30 AM", title: "Glenary's Breakfast", c: 400, alt: "Keventers Brunch", lux: "Private Balcony Breakfast at Glenary's", luxC: 1200 },
+            { t: "01:00 PM", title: "Toy Train Joyride", c: 1000, alt: "Padmaja Naidu Zoo", lux: "First-Class Steam Joyride & Tea", luxC: 2400 },
+            { t: "05:00 PM", title: "Mall Road Walk", c: 0, alt: "Mahakal Temple", lux: "Fine Dining at Shangri-La", luxC: 1800 }
           ]},
           { w: "15°C · Clear", tip: "Best peak view before 8 AM.", items: [
-            { t: "04:30 AM", title: "Tiger Hill Sunrise", c: 600, alt: "Batasia Loop" },
-            { t: "11:00 AM", title: "Happy Valley Tea Estate", c: 250, alt: "Mountaineering Inst." },
-            { t: "04:00 PM", title: "Peace Pagoda", c: 0, alt: "Chowrasta Cafés" }
+            { t: "04:30 AM", title: "Tiger Hill Sunrise", c: 600, alt: "Batasia Loop", lux: "Private SUV to Tiger Hill + Breakfast", luxC: 2200 },
+            { t: "11:00 AM", title: "Happy Valley Tea Estate", c: 250, alt: "Mountaineering Inst.", lux: "Private Tea Tasting Session", luxC: 1500 },
+            { t: "04:00 PM", title: "Peace Pagoda", c: 0, alt: "Chowrasta Cafés", lux: "Spa & Sunset Terrace", luxC: 2500 }
           ]},
           { w: "14°C · Cloudy", tip: "Keep buffer for NJP return.", items: [
-            { t: "09:00 AM", title: "Rock Garden", c: 350, alt: "Ghoom Monastery" },
-            { t: "01:30 PM", title: "Tea Shopping", c: 500, alt: "Kunga Lunch" }
+            { t: "09:00 AM", title: "Rock Garden", c: 350, alt: "Ghoom Monastery", lux: "Private Ghoom & Monastery Tour", luxC: 1400 },
+            { t: "01:30 PM", title: "Tea Shopping", c: 500, alt: "Kunga Lunch", lux: "Single-Estate Tea Hamper", luxC: 2000 }
           ]},
           { w: "13°C · Breezy", tip: "Good for a day trip.", items: [
-            { t: "08:30 AM", title: "Mirik Lake", c: 450, alt: "Lepchajagat Forest" },
-            { t: "03:00 PM", title: "Pashupati Market", c: 300, alt: "Darjeeling Ropeway" }
+            { t: "08:30 AM", title: "Mirik Lake", c: 450, alt: "Lepchajagat Forest", lux: "Private Mirik Lake & Boating", luxC: 2200 },
+            { t: "03:00 PM", title: "Pashupati Market", c: 300, alt: "Darjeeling Ropeway", lux: "Ropeway & Boutique Walk", luxC: 1100 }
           ]},
           { w: "14°C · Clear", tip: "Light jacket suffices.", items: [
-            { t: "10:00 AM", title: "Tinchuley Viewpoint", c: 500, alt: "Lamahatta Park" },
-            { t: "04:00 PM", title: "Checkout", c: 0, alt: "Nathmulls Tea" }
+            { t: "10:00 AM", title: "Tinchuley Viewpoint", c: 500, alt: "Lamahatta Park", lux: "Private Lamahatta Forest Drive", luxC: 1800 },
+            { t: "04:00 PM", title: "Checkout", c: 0, alt: "Nathmulls Tea", lux: "Private Transfer to Bagdogra", luxC: 2800 }
           ]}
         ]
       },
@@ -348,30 +351,30 @@
           { name: "Paulo Volvo", route: "Hub → South Goa", price: 420 }
         ],
         hotels: [
-          { name: "Palms & Sand", area: "Candolim", rating: "4.5", price: 2900 },
-          { name: "Old Quarter Hostel", area: "Fontainhas", rating: "4.6", price: 1200 },
-          { name: "Cove Lagoon Resort", area: "Benaulim", rating: "4.8", price: 4200 }
+          { name: "Old Quarter Hostel", area: "Fontainhas", rating: "4.6", price: 1200, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
+          { name: "Palms & Sand", area: "Candolim", rating: "4.5", price: 3200, img: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=300&h=200&fit=crop" },
+          { name: "Taj Exotica Resort", area: "Benaulim", rating: "4.9", price: 16000, img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300&h=200&fit=crop" }
         ],
         plan: [
           { w: "30°C · Sunny", tip: "Carry sunscreen midday.", items: [
-            { t: "11:00 AM", title: "Calangute Beach", c: 300, alt: "Fort Aguada" },
-            { t: "05:30 PM", title: "Chapora Fort Sunset", c: 0, alt: "Anjuna Market" }
+            { t: "11:00 AM", title: "Calangute Beach", c: 300, alt: "Fort Aguada", lux: "Private Cabana at Thalassa", luxC: 2500 },
+            { t: "05:30 PM", title: "Chapora Fort Sunset", c: 0, alt: "Anjuna Market", lux: "Sunset Catamaran Charter", luxC: 4200 }
           ]},
           { w: "29°C · Breezy", tip: "Good for Old Goa walk.", items: [
-            { t: "10:00 AM", title: "Basilica of Bom Jesus", c: 0, alt: "Fontainhas Walk" },
-            { t: "04:30 PM", title: "Mandovi Cruise", c: 600, alt: "Miramar Beach" }
+            { t: "10:00 AM", title: "Basilica of Bom Jesus", c: 0, alt: "Fontainhas Walk", lux: "Private Heritage Car Tour", luxC: 2600 },
+            { t: "04:30 PM", title: "Mandovi Cruise", c: 600, alt: "Miramar Beach", lux: "Private Luxury Yacht", luxC: 6500 }
           ]},
           { w: "31°C · Clear", tip: "Start early for South Goa.", items: [
-            { t: "09:30 AM", title: "Palolem Kayak", c: 500, alt: "Cabo de Rama" },
-            { t: "02:00 PM", title: "Goan Thali", c: 650, alt: "Panjim Café" }
+            { t: "09:30 AM", title: "Palolem Kayak", c: 500, alt: "Cabo de Rama", lux: "Private South Goa Beach Hop", luxC: 3000 },
+            { t: "02:00 PM", title: "Goan Thali", c: 650, alt: "Panjim Café", lux: "Tasting Menu at Gunpowder", luxC: 2400 }
           ]},
           { w: "30°C · Sunny", tip: "Ideal for water sports.", items: [
-            { t: "10:00 AM", title: "Parasailing", c: 1200, alt: "Sinquerim Beach" },
-            { t: "06:00 PM", title: "Shack Dinner", c: 800, alt: "Assagao Walk" }
+            { t: "10:00 AM", title: "Parasailing", c: 1200, alt: "Sinquerim Beach", lux: "Scuba Dive at Grande Island", luxC: 4500 },
+            { t: "06:00 PM", title: "Shack Dinner", c: 800, alt: "Assagao Walk", lux: "Chef's Table Dinner in Assagao", luxC: 3200 }
           ]},
           { w: "29°C · Warm", tip: "Leave 2h for Mopa.", items: [
-            { t: "09:30 AM", title: "Artjuna Coffee", c: 400, alt: "Cashew Shopping" },
-            { t: "01:00 PM", title: "Checkout", c: 0, alt: "Reis Magos Fort" }
+            { t: "09:30 AM", title: "Artjuna Coffee", c: 400, alt: "Cashew Shopping", lux: "Luxury Spa Morning", luxC: 3500 },
+            { t: "01:00 PM", title: "Checkout", c: 0, alt: "Reis Magos Fort", lux: "Chauffeur Airport Transfer", luxC: 1800 }
           ]}
         ]
       },
@@ -395,30 +398,30 @@
           { name: "RSRTC Deluxe", route: "Sindhi Camp → Bazaars", price: 80 }
         ],
         hotels: [
-          { name: "Bani Park Haveli", area: "Bani Park", rating: "4.5", price: 2100 },
-          { name: "Pink City Heritage", area: "MI Road", rating: "4.3", price: 1700 },
-          { name: "Nahargarh Stay", area: "Old City", rating: "4.7", price: 3200 }
+          { name: "Pink City Heritage", area: "MI Road", rating: "4.3", price: 1400, img: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=300&h=200&fit=crop" },
+          { name: "Bani Park Haveli", area: "Bani Park", rating: "4.5", price: 2800, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
+          { name: "Rambagh Palace", area: "Bhawani Singh Rd", rating: "4.9", price: 19000, img: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&h=200&fit=crop" }
         ],
         plan: [
           { w: "23°C · Sunny", tip: "Go early to Amer Fort.", items: [
-            { t: "09:00 AM", title: "Amer Fort", c: 200, alt: "Panna Meena Kund" },
-            { t: "04:30 PM", title: "Nahargarh Sunset", c: 150, alt: "Jaigarh Fort" }
+            { t: "09:00 AM", title: "Amer Fort", c: 200, alt: "Panna Meena Kund", lux: "Private Historian Tour of Amer Fort", luxC: 2200 },
+            { t: "04:30 PM", title: "Nahargarh Sunset", c: 150, alt: "Jaigarh Fort", lux: "Royal Dinner at Padao / 1135 AD", luxC: 3200 }
           ]},
           { w: "22°C · Clear", tip: "Wear walking shoes.", items: [
-            { t: "09:30 AM", title: "Hawa Mahal & Palace", c: 350, alt: "Jantar Mantar" },
-            { t: "04:00 PM", title: "Johari Bazaar", c: 500, alt: "Bapu Bazaar" }
+            { t: "09:30 AM", title: "Hawa Mahal & Palace", c: 350, alt: "Jantar Mantar", lux: "City Palace Royal Grandeur Tour", luxC: 3000 },
+            { t: "04:00 PM", title: "Johari Bazaar", c: 500, alt: "Bapu Bazaar", lux: "Curated Jewellery & Craft Walk", luxC: 2000 }
           ]},
           { w: "24°C · Pleasant", tip: "Great for local thali.", items: [
-            { t: "10:00 AM", title: "Albert Hall", c: 100, alt: "Patrika Gate" },
-            { t: "01:30 PM", title: "Dal Baati Lunch", c: 450, alt: "Lassiwala" }
+            { t: "10:00 AM", title: "Albert Hall", c: 100, alt: "Patrika Gate", lux: "Hot Air Balloon Sunrise Ride", luxC: 8500 },
+            { t: "01:30 PM", title: "Dal Baati Lunch", c: 450, alt: "Lassiwala", lux: "Courtyard Lunch at Baradari", luxC: 2200 }
           ]},
           { w: "23°C · Clear", tip: "Evening breeze.", items: [
-            { t: "11:00 AM", title: "Birla Mandir", c: 0, alt: "Sisodia Garden" },
-            { t: "06:00 PM", title: "Chokhi Dhani", c: 900, alt: "Masala Chowk" }
+            { t: "11:00 AM", title: "Birla Mandir", c: 0, alt: "Sisodia Garden", lux: "Private Vintage Car City Tour", luxC: 4000 },
+            { t: "06:00 PM", title: "Chokhi Dhani", c: 900, alt: "Masala Chowk", lux: "Chokhi Dhani Royal Dining", luxC: 2200 }
           ]},
           { w: "22°C · Crisp", tip: "Light jacket morning.", items: [
-            { t: "09:00 AM", title: "Galtaji Temple", c: 50, alt: "Anokhi Museum" },
-            { t: "12:30 PM", title: "Checkout", c: 0, alt: "Tapri Central" }
+            { t: "09:00 AM", title: "Galtaji Temple", c: 50, alt: "Anokhi Museum", lux: "Private Block-Printing Workshop", luxC: 1800 },
+            { t: "12:30 PM", title: "Checkout", c: 0, alt: "Tapri Central", lux: "Luxury Airport Chauffeur", luxC: 1600 }
           ]}
         ]
       },
@@ -439,30 +442,30 @@
           { name: "Shared SUV", route: "NJP → Gangtok", price: 450 }
         ],
         hotels: [
-          { name: "MG Marg Alpine Inn", area: "MG Marg", rating: "4.5", price: 2000 },
-          { name: "Himalayan Retreat", area: "Tibet Road", rating: "4.6", price: 2800 },
-          { name: "Nomad Nest", area: "Deorali", rating: "4.4", price: 850 }
+          { name: "Nomad Nest", area: "Deorali", rating: "4.4", price: 850, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
+          { name: "MG Marg Alpine Inn", area: "MG Marg", rating: "4.5", price: 2400, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
+          { name: "Mayfair Spa & Casino", area: "Lower Samdur", rating: "4.8", price: 11500, img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300&h=200&fit=crop" }
         ],
         plan: [
           { w: "12°C · Crisp", tip: "MG Marg is car-free.", items: [
-            { t: "11:00 AM", title: "Gangtok Ropeway", c: 200, alt: "Tibetology Inst." },
-            { t: "05:30 PM", title: "MG Marg Walk", c: 350, alt: "Enchey Monastery" }
+            { t: "11:00 AM", title: "Gangtok Ropeway", c: 200, alt: "Tibetology Inst.", lux: "Private Helicopter Joyride", luxC: 6500 },
+            { t: "05:30 PM", title: "MG Marg Walk", c: 350, alt: "Enchey Monastery", lux: "Fine Dining at Taste of Tibet", luxC: 1600 }
           ]},
           { w: "9°C · Chilly", tip: "Carry ID for permit.", items: [
-            { t: "08:00 AM", title: "Tsomgo Lake", c: 900, alt: "Banjhakri Falls" },
-            { t: "04:00 PM", title: "Hanuman Tok", c: 150, alt: "Tashi Viewpoint" }
+            { t: "08:00 AM", title: "Tsomgo Lake", c: 900, alt: "Banjhakri Falls", lux: "Private Innova to Tsomgo & Baba Mandir", luxC: 4200 },
+            { t: "04:00 PM", title: "Hanuman Tok", c: 150, alt: "Tashi Viewpoint", lux: "Heated Pool & Spa Evening", luxC: 2500 }
           ]},
           { w: "12°C · Sunny", tip: "Quiet morning chants.", items: [
-            { t: "09:30 AM", title: "Rumtek Monastery", c: 300, alt: "Do Drul Stupa" },
-            { t: "02:00 PM", title: "Organic Tea Stop", c: 400, alt: "Thukpa Lunch" }
+            { t: "09:30 AM", title: "Rumtek Monastery", c: 300, alt: "Do Drul Stupa", lux: "Private Guided Monastery Trail", luxC: 1800 },
+            { t: "02:00 PM", title: "Organic Tea Stop", c: 400, alt: "Thukpa Lunch", lux: "Temi Tea Gift Box", luxC: 1500 }
           ]},
           { w: "11°C · Clear", tip: "Waterfalls circuit.", items: [
-            { t: "10:00 AM", title: "Seven Sisters Falls", c: 350, alt: "Bakthang Falls" },
-            { t: "04:00 PM", title: "Flower Centre", c: 100, alt: "Baker's Café" }
+            { t: "10:00 AM", title: "Seven Sisters Falls", c: 350, alt: "Bakthang Falls", lux: "Private North Sikkim Day Drive", luxC: 3500 },
+            { t: "04:00 PM", title: "Flower Centre", c: 100, alt: "Baker's Café", lux: "Lounge Evening at Mayfair", luxC: 2000 }
           ]},
           { w: "12°C · Mild", tip: "Leave early for NJP.", items: [
-            { t: "09:00 AM", title: "Viewpoint Tea", c: 150, alt: "Handicrafts" },
-            { t: "10:30 AM", title: "Checkout", c: 0, alt: "Coronation Bridge" }
+            { t: "09:00 AM", title: "Viewpoint Tea", c: 150, alt: "Handicrafts", lux: "Private Airport Drop", luxC: 3200 },
+            { t: "10:30 AM", title: "Checkout", c: 0, alt: "Coronation Bridge", lux: "Leisurely Brunch", luxC: 1200 }
           ]}
         ]
       },
@@ -480,30 +483,30 @@
         flights: [{ name: "IndiGo 6E-801", route: "CCU → DED · 09:20", price: 4100 }],
         buses: [{ name: "UTC Bus", route: "Haridwar → Rishikesh", price: 120 }],
         hotels: [
-          { name: "Ganga Kinare Hostel", area: "Tapovan", rating: "4.6", price: 850 },
-          { name: "Triveni River Stay", area: "Swarg Ashram", rating: "4.4", price: 1900 },
-          { name: "Cedar Valley Resort", area: "Shivpuri", rating: "4.7", price: 3100 }
+          { name: "Ganga Kinare Hostel", area: "Tapovan", rating: "4.6", price: 850, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
+          { name: "Triveni River Stay", area: "Swarg Ashram", rating: "4.4", price: 2100, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
+          { name: "Ananda in the Himalayas", area: "Narendra Nagar", rating: "4.9", price: 18000, img: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&h=200&fit=crop" }
         ],
         plan: [
           { w: "19°C · Clear", tip: "Reach Aarti 30m early.", items: [
-            { t: "10:30 AM", title: "Ram & Laxman Jhula", c: 0, alt: "Beatles Ashram" },
-            { t: "05:30 PM", title: "Triveni Ghat Aarti", c: 0, alt: "Parmarth Aarti" }
+            { t: "10:30 AM", title: "Ram & Laxman Jhula", c: 0, alt: "Beatles Ashram", lux: "Private Spiritual Walk & Ashram Tour", luxC: 1500 },
+            { t: "05:30 PM", title: "Triveni Ghat Aarti", c: 0, alt: "Parmarth Aarti", lux: "Private Riverfront Aarti Seating", luxC: 1800 }
           ]},
           { w: "20°C · Sunny", tip: "Quick-dry clothes.", items: [
-            { t: "09:00 AM", title: "16km River Rafting", c: 1000, alt: "Neer Garh Trek" },
-            { t: "04:30 PM", title: "Tapovan Café", c: 400, alt: "Sunset Yoga" }
+            { t: "09:00 AM", title: "16km River Rafting", c: 1000, alt: "Neer Garh Trek", lux: "Private Rafting & Bungee Combo", luxC: 4800 },
+            { t: "04:30 PM", title: "Tapovan Café", c: 400, alt: "Sunset Yoga", lux: "Private Sound Healing Session", luxC: 2500 }
           ]},
           { w: "18°C · Crisp", tip: "Early sunrise drive.", items: [
-            { t: "05:30 AM", title: "Kunjapuri Sunrise", c: 450, alt: "Vashishta Cave" },
-            { t: "01:00 PM", title: "Garhwali Lunch", c: 350, alt: "Books & Tea" }
+            { t: "05:30 AM", title: "Kunjapuri Sunrise", c: 450, alt: "Vashishta Cave", lux: "Private SUV Sunrise & Meditation", luxC: 2200 },
+            { t: "01:00 PM", title: "Garhwali Lunch", c: 350, alt: "Books & Tea", lux: "Organic Retreat Lunch", luxC: 1600 }
           ]},
           { w: "19°C · Mild", tip: "Slow market day.", items: [
-            { t: "10:00 AM", title: "Janki Setu Walk", c: 0, alt: "Gita Bhawan" },
-            { t: "04:00 PM", title: "Chotiwala Thali", c: 350, alt: "Little Buddha Café" }
+            { t: "10:00 AM", title: "Janki Setu Walk", c: 0, alt: "Gita Bhawan", lux: "Ayurvedic Spa Therapy", luxC: 3500 },
+            { t: "04:00 PM", title: "Chotiwala Thali", c: 350, alt: "Little Buddha Café", lux: "Riverside Fine Dining", luxC: 2000 }
           ]},
           { w: "19°C · Clear", tip: "Allow time for HW.", items: [
-            { t: "09:00 AM", title: "Ganga Chai", c: 100, alt: "Har Ki Pauri" },
-            { t: "12:00 PM", title: "Checkout", c: 0, alt: "Souvenirs" }
+            { t: "09:00 AM", title: "Ganga Chai", c: 100, alt: "Har Ki Pauri", lux: "Private Dehradun Airport Transfer", luxC: 1800 },
+            { t: "12:00 PM", title: "Checkout", c: 0, alt: "Souvenirs", lux: "Relaxed Morning Yoga", luxC: 1000 }
           ]}
         ]
       },
@@ -527,30 +530,30 @@
           { name: "NueGo Electric", route: "Chennai → Pondy", price: 450 }
         ],
         hotels: [
-          { name: "Maison White Town", area: "French Quarter", rating: "4.6", price: 2700 },
-          { name: "Villa Shanti", area: "Suffren St", rating: "4.8", price: 3900 },
-          { name: "Serenity Nomad", area: "Auroville Rd", rating: "4.3", price: 1100 }
+          { name: "Serenity Nomad", area: "Auroville Rd", rating: "4.3", price: 1100, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
+          { name: "Maison White Town", area: "French Quarter", rating: "4.6", price: 3200, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
+          { name: "Palais de Mahe", area: "Rue de Bussy", rating: "4.9", price: 12500, img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300&h=200&fit=crop" }
         ],
         plan: [
           { w: "27°C · Sunny", tip: "Rent a scooter.", items: [
-            { t: "10:00 AM", title: "White Town Walk", c: 0, alt: "Aurobindo Ashram" },
-            { t: "05:00 PM", title: "Rock Beach Sunset", c: 0, alt: "Coromandel Café" }
+            { t: "10:00 AM", title: "White Town Walk", c: 0, alt: "Aurobindo Ashram", lux: "Private French Quarter Cycle Tour", luxC: 1800 },
+            { t: "05:00 PM", title: "Rock Beach Sunset", c: 0, alt: "Coromandel Café", lux: "Tasting Dinner at Villa Shanti", luxC: 2600 }
           ]},
           { w: "28°C · Breezy", tip: "Quiet before 10 AM.", items: [
-            { t: "09:30 AM", title: "Auroville View", c: 150, alt: "Auroville Bakery" },
-            { t: "03:30 PM", title: "Serenity Beach", c: 250, alt: "Paradise Beach" }
+            { t: "09:30 AM", title: "Auroville View", c: 150, alt: "Auroville Bakery", lux: "Private Car to Auroville & Farm Lunch", luxC: 2400 },
+            { t: "03:30 PM", title: "Serenity Beach", c: 250, alt: "Paradise Beach", lux: "Private Catamaran Sail", luxC: 4200 }
           ]},
           { w: "27°C · Clear", tip: "Try local bakeries.", items: [
-            { t: "09:00 AM", title: "Baker Street", c: 350, alt: "Botanical Garden" },
-            { t: "12:30 PM", title: "Chunnambar Boats", c: 300, alt: "Mission Street" }
+            { t: "09:00 AM", title: "Baker Street", c: 350, alt: "Botanical Garden", lux: "French Artisanal Brunch", luxC: 1600 },
+            { t: "12:30 PM", title: "Chunnambar Boats", c: 300, alt: "Mission Street", lux: "Private Speedboat to Paradise Island", luxC: 2800 }
           ]},
           { w: "27°C · Warm", tip: "Carry sunglasses.", items: [
-            { t: "10:00 AM", title: "Pichavaram Ride", c: 600, alt: "Manakula Temple" },
-            { t: "05:00 PM", title: "Café des Arts", c: 400, alt: "Pondy Museum" }
+            { t: "10:00 AM", title: "Pichavaram Ride", c: 600, alt: "Manakula Temple", lux: "Private Mangrove Excursion", luxC: 2500 },
+            { t: "05:00 PM", title: "Café des Arts", c: 400, alt: "Pondy Museum", lux: "Evening Wine & Tapas", luxC: 2200 }
           ]},
           { w: "26°C · Pleasant", tip: "Allow 3.5h to MAA.", items: [
-            { t: "09:00 AM", title: "Sunrise Walk", c: 0, alt: "Zuka Chocolate" },
-            { t: "11:00 AM", title: "Checkout", c: 0, alt: "Pottery Stop" }
+            { t: "09:00 AM", title: "Sunrise Walk", c: 0, alt: "Zuka Chocolate", lux: "Private AC Sedan to Chennai Airport", luxC: 3500 },
+            { t: "11:00 AM", title: "Checkout", c: 0, alt: "Pottery Stop", lux: "Boutique Pottery Shopping", luxC: 1800 }
           ]}
         ]
       }
@@ -563,13 +566,42 @@
       days: 3,
       dayIdx: 0,
       sub: 'route',
+      tier: 'comfort',
       primaryCost: 1150,
       primaryLabel: '12343 Darjeeling Mail',
-      hotelIdx: 0,
+      hotelIdx: 1,
       swapped: {}
     };
 
     const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+    function getTier(budget, days) {
+      const perDay = budget / Math.max(days, 1);
+      if (perDay < 4500) return 'budget';
+      if (perDay < 14000) return 'comfort';
+      return 'luxury';
+    }
+
+    function applyBudgetTier() {
+      const d = DATA[state.dest];
+      const tier = getTier(state.budget, state.days);
+      state.tier = tier;
+      if (tier === 'budget') {
+        state.hotelIdx = 0;
+        state.primaryCost = d.trains[0].price;
+        state.primaryLabel = `${d.trains[0].num} ${d.trains[0].name}`;
+      } else if (tier === 'comfort') {
+        state.hotelIdx = 1;
+        state.primaryCost = d.legs[0].cost;
+        state.primaryLabel = d.legs[0].title;
+      } else {
+        state.hotelIdx = 2;
+        if (d.flights.length) {
+          state.primaryCost = d.flights[0].price;
+          state.primaryLabel = d.flights[0].name;
+        }
+      }
+    }
 
     function costs() {
       const d = DATA[state.dest];
@@ -577,9 +609,16 @@
       const restLegs = d.legs.slice(1).reduce((s, l) => s + l.cost, 0);
       const transport = state.primaryCost + restLegs;
       const stay = hotel.price * state.days;
-      const food = d.foodPerDay * state.days;
+      const foodMult = state.tier === 'budget' ? 0.7 : state.tier === 'luxury' ? 2.4 : 1;
+      const food = Math.round(d.foodPerDay * foodMult) * state.days;
       let acts = 0;
-      for (let i = 0; i < state.days; i++) d.plan[i].items.forEach(a => acts += a.c);
+      for (let i = 0; i < state.days; i++) {
+        d.plan[i].items.forEach(a => {
+          if (state.tier === 'luxury') acts += (a.luxC || a.c);
+          else if (state.tier === 'budget') acts += Math.round(a.c * 0.5);
+          else acts += a.c;
+        });
+      }
       return { transport, stay, food, acts, total: transport + stay + food + acts, hotel };
     }
 
@@ -587,9 +626,12 @@
       const d = DATA[state.dest];
       const c = costs();
       const diff = state.budget - c.total;
+      const tierLabel = state.tier.charAt(0).toUpperCase() + state.tier.slice(1);
 
       document.getElementById('budgetDisplay').textContent = inr(state.budget);
       document.getElementById('daysDisplay').textContent = state.days + ' Days';
+      document.getElementById('tierBadge').textContent = tierLabel;
+      document.getElementById('itineraryTier').textContent = `${tierLabel} Plan`;
       document.getElementById('snapCost').textContent = inr(c.total);
       document.getElementById('snapLegs').textContent = d.legs.length + ' Legs';
       document.getElementById('snapWeather').textContent = d.temp;
@@ -636,13 +678,17 @@
       document.getElementById('activitiesList').innerHTML = day.items.map((a, i) => {
         const k = `${state.dest}-${state.dayIdx}-${i}`;
         const sw = !!state.swapped[k];
+        let title = sw ? a.alt : a.title;
+        let cost = a.c;
+        if (state.tier === 'luxury' && !sw) { title = a.lux || a.title; cost = a.luxC || a.c; }
+        else if (state.tier === 'budget' && !sw) { title = a.alt || a.title; cost = Math.round(a.c * 0.5); }
         return `
           <div class="bg-surface border border-border rounded-xl px-5 py-4 flex items-center justify-between gap-4">
             <div class="flex items-center gap-4 min-w-0">
               <span class="text-xs font-semibold text-accent w-16 shrink-0">${a.t}</span>
               <div class="truncate">
-                <p class="text-sm font-semibold text-ink truncate">${sw ? a.alt : a.title}</p>
-                <p class="text-xs text-muted">${a.c === 0 ? 'Free' : inr(a.c)}</p>
+                <p class="text-sm font-semibold text-ink truncate">${title}</p>
+                <p class="text-xs text-muted">${cost === 0 ? 'Free' : inr(cost)}</p>
               </div>
             </div>
             <button onclick="swapAct('${k}')" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-border hover:bg-sand transition shrink-0">
@@ -688,11 +734,27 @@
           </div>
         `).join('');
       } else {
-        el.innerHTML = d.hotels.map((h, i) => rowCard(h.name, `${h.area} · ★ ${h.rating}`, h.price, state.hotelIdx === i, `pickHotel(${i})`, '/night')).join('');
+        el.innerHTML = d.hotels.map((h, i) => `
+          <div class="bg-surface border border-border rounded-xl p-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <img src="${h.img}" alt="${h.name}" onerror="this.style.display='none'" class="w-20 h-16 rounded-lg object-cover bg-sand shrink-0 border border-border" />
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-ink truncate">${h.name}</p>
+                <p class="text-xs text-muted">${h.area} · ★ ${h.rating}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0 pr-1">
+              <span class="text-sm font-bold text-ink">${inr(h.price)}<span class="text-[11px] font-normal text-muted">/night</span></span>
+              <button onclick="pickHotel(${i})" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition ${state.hotelIdx === i ? 'bg-ok text-white' : 'bg-ink text-white hover:bg-stone-800'}">
+                ${state.hotelIdx === i ? 'Selected' : 'Select'}
+              </button>
+            </div>
+          </div>
+        `).join('');
       }
     }
 
-    function rowCard(title, sub, price, selected, action, suffix = '') {
+    function rowCard(title, sub, price, selected, action) {
       return `
         <div class="bg-surface border border-border rounded-xl px-5 py-4 flex items-center justify-between gap-4">
           <div class="min-w-0">
@@ -700,7 +762,7 @@
             <p class="text-xs text-muted">${sub}</p>
           </div>
           <div class="flex items-center gap-3 shrink-0">
-            <span class="text-sm font-bold text-ink">${inr(price)}<span class="text-[11px] font-normal text-muted">${suffix}</span></span>
+            <span class="text-sm font-bold text-ink">${inr(price)}</span>
             <button onclick="${action}" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition ${selected ? 'bg-ok text-white' : 'bg-ink text-white hover:bg-stone-800'}">
               ${selected ? 'Selected' : 'Select'}
             </button>
@@ -710,7 +772,7 @@
     }
 
     function renderSaved() {
-      const saved = JSON.parse(localStorage.getItem('yatra_saved_trips') || '[]');
+      const saved = JSON.parse(localStorage.getItem('musafir_saved_trips') || '[]');
       const grid = document.getElementById('savedTripsGrid');
       if (!saved.length) {
         grid.innerHTML = `<p class="text-xs text-muted col-span-full py-12 text-center">No saved trips yet.</p>`;
@@ -756,48 +818,55 @@
       state.budget = d.budget;
       state.days = d.days;
       state.dayIdx = 0;
-      state.hotelIdx = 0;
-      state.primaryCost = d.legs[0].cost;
-      state.primaryLabel = d.legs[0].title;
       document.getElementById('destSelect').value = key;
       document.getElementById('budgetSlider').value = d.budget;
       document.getElementById('daysSlider').value = d.days;
+      applyBudgetTier();
+      render();
+    }
+
+    function onBudgetSlide() {
+      state.origin = document.getElementById('originInput').value.trim() || 'Kolkata';
+      state.budget = Number(document.getElementById('budgetSlider').value);
+      applyBudgetTier();
       render();
     }
 
     function updatePlanParams() {
       state.origin = document.getElementById('originInput').value.trim() || 'Kolkata';
-      state.budget = Number(document.getElementById('budgetSlider').value);
       state.days = Number(document.getElementById('daysSlider').value);
+      applyBudgetTier();
       render();
     }
 
     function saveCurrentTrip() {
-      const saved = JSON.parse(localStorage.getItem('yatra_saved_trips') || '[]');
+      const saved = JSON.parse(localStorage.getItem('musafir_saved_trips') || '[]');
       saved.unshift({ origin: state.origin, destKey: state.dest, budget: state.budget, days: state.days });
-      localStorage.setItem('yatra_saved_trips', JSON.stringify(saved.slice(0, 12)));
+      localStorage.setItem('musafir_saved_trips', JSON.stringify(saved.slice(0, 12)));
       renderSaved();
       lucide.createIcons();
     }
 
     function delSaved(i) {
-      const saved = JSON.parse(localStorage.getItem('yatra_saved_trips') || '[]');
+      const saved = JSON.parse(localStorage.getItem('musafir_saved_trips') || '[]');
       saved.splice(i, 1);
-      localStorage.setItem('yatra_saved_trips', JSON.stringify(saved));
+      localStorage.setItem('musafir_saved_trips', JSON.stringify(saved));
       renderSaved();
       lucide.createIcons();
     }
 
     function loadSaved(i) {
-      const t = JSON.parse(localStorage.getItem('yatra_saved_trips') || '[]')[i];
+      const t = JSON.parse(localStorage.getItem('musafir_saved_trips') || '[]')[i];
       if (!t) return;
       state.origin = t.origin;
       document.getElementById('originInput').value = t.origin;
-      loadPreset(t.destKey);
+      state.dest = t.destKey;
       state.budget = t.budget;
       state.days = t.days;
+      document.getElementById('destSelect').value = t.destKey;
       document.getElementById('budgetSlider').value = t.budget;
       document.getElementById('daysSlider').value = t.days;
+      applyBudgetTier();
       render();
       switchTab('overview');
     }
