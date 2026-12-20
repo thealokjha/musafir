@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MUSAFIR</title>
+  <title>MUSAFIR — Connected Indian Travel</title>
+  <!-- Tailwind CSS & Lucide Icons via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Editorial Fonts: Playfair Display (Serif) + Inter (Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -34,21 +36,36 @@
     };
   </script>
   <style>
-    body { background: #FAF7F2; color: #1C1917; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
-    .nav-active { color: #1C1917; border-bottom: 2px solid #C2410C; font-weight: 600; }
-    .pill-active { background: #1C1917; color: #FFFFFF; border-color: #1C1917; }
-    input[type="range"] { accent-color: #C2410C; }
+    body {
+      background: #FAF7F2;
+      color: #1C1917;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .nav-active {
+      color: #1C1917;
+      border-bottom: 2px solid #C2410C;
+      font-weight: 600;
+    }
+    .pill-active {
+      background: #1C1917;
+      color: #FFFFFF;
+      border-color: #1C1917;
+    }
+    input[type="range"] {
+      accent-color: #C2410C;
+    }
     @media print {
       header, .no-print, #bottomBar, #toast { display: none !important; }
       body { background: #FFFFFF !important; }
-      #ticketModal { position: static !important; background: none !important; padding: 0 !important; }
+      #ticketModal { position: static !important; background: none !important; padding: 0 !important; display: flex !important; }
       #ticketCard { box-shadow: none !important; border: 1px solid #E7E2D8 !important; max-width: 100% !important; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Minimal Header -->
+  <!-- Minimal Sticky Header -->
   <header class="bg-surface/90 backdrop-blur border-b border-border sticky top-0 z-30 no-print">
     <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
       <button onclick="switchTab('overview')" class="flex items-center gap-2.5 text-left">
@@ -64,7 +81,7 @@
       </nav>
 
       <div class="flex items-center gap-2">
-        <button onclick="saveCurrentTrip()" title="Save Trip" class="p-2 rounded-lg border border-border hover:bg-sand transition">
+        <button onclick="saveCurrentTrip()" title="Save Trip" class="p-2.5 rounded-lg border border-border hover:bg-sand transition">
           <i data-lucide="bookmark" class="w-4 h-4"></i>
         </button>
         <button onclick="openTicketModal()" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-ink text-white hover:bg-stone-800 transition">
@@ -73,7 +90,7 @@
       </div>
     </div>
 
-    <!-- Mobile Tabs -->
+    <!-- Mobile Navigation Tabs -->
     <div class="sm:hidden flex border-t border-border text-xs justify-around bg-surface">
       <button data-tab="overview" onclick="switchTab('overview')" class="mob-btn py-2.5 px-2 font-semibold text-accent border-b-2 border-accent">Overview</button>
       <button data-tab="itinerary" onclick="switchTab('itinerary')" class="mob-btn py-2.5 px-2 text-muted">Itinerary</button>
@@ -87,17 +104,17 @@
     <!-- ================= 1. OVERVIEW ================= -->
     <section id="tab-overview" class="space-y-10">
 
-      <!-- Clean Hero -->
+      <!-- Editorial Hero -->
       <div class="text-center max-w-xl mx-auto pt-4 space-y-3">
         <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.1]">
           Travel India, connected.
         </h1>
         <p class="text-sm text-muted">
-          Multi-modal routes, stays, and live INR budgets that adapt to you.
+          Multi-modal routes from 5 major hubs, curated stays, and live INR budgets that adapt to you.
         </p>
       </div>
 
-      <!-- Destination Chips -->
+      <!-- Destination Quick Chips -->
       <div class="flex flex-wrap justify-center gap-2">
         <button onclick="loadPreset('darjeeling')" data-preset="darjeeling" class="preset-chip pill-active text-xs font-medium px-4 py-1.5 rounded-full border border-border transition">Darjeeling</button>
         <button onclick="loadPreset('goa')" data-preset="goa" class="preset-chip bg-surface text-muted hover:text-ink text-xs font-medium px-4 py-1.5 rounded-full border border-border transition">Goa</button>
@@ -111,11 +128,17 @@
       <div class="max-w-2xl mx-auto bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-1.5">From</label>
-            <input id="originInput" type="text" value="Kolkata" oninput="updatePlanParams()" class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-sand/60 text-sm font-medium focus:outline-none focus:border-accent" />
+            <label for="originSelect" class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-1.5">From (Origin Hub)</label>
+            <select id="originSelect" onchange="onOriginChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-sand/60 text-sm font-medium focus:outline-none focus:border-accent">
+              <option value="kolkata">Kolkata (CCU / HWH / SDAH)</option>
+              <option value="delhi">Delhi (DEL / NDLS)</option>
+              <option value="mumbai">Mumbai (BOM / CSMT)</option>
+              <option value="bengaluru">Bengaluru (BLR / SBC)</option>
+              <option value="chennai">Chennai (MAA / MAS)</option>
+            </select>
           </div>
           <div>
-            <label class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-1.5">To</label>
+            <label for="destSelect" class="block text-[11px] font-medium uppercase tracking-wider text-muted mb-1.5">To (Destination)</label>
             <select id="destSelect" onchange="onDestChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-sand/60 text-sm font-medium focus:outline-none focus:border-accent">
               <option value="darjeeling">Darjeeling</option>
               <option value="goa">Goa</option>
@@ -130,7 +153,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
           <div>
             <div class="flex justify-between text-xs mb-2">
-              <span class="text-muted">Budget <span id="tierBadge" class="ml-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sand text-ink border border-border">Comfort</span></span>
+              <span class="text-muted">Max Budget <span id="tierBadge" class="ml-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sand text-ink border border-border">Comfort</span></span>
               <span id="budgetDisplay" class="font-semibold text-ink">₹15,000</span>
             </div>
             <input id="budgetSlider" type="range" min="8000" max="150000" step="2000" value="15000" oninput="onBudgetSlide()" class="w-full cursor-pointer" />
@@ -142,6 +165,17 @@
             </div>
             <input id="daysSlider" type="range" min="2" max="5" step="1" value="3" oninput="updatePlanParams()" class="w-full cursor-pointer" />
           </div>
+        </div>
+
+        <!-- Manual Override Indicator & Reset Button -->
+        <div id="overrideBanner" class="hidden bg-accentSoft border border-accent/20 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+          <span class="text-accentDark font-medium flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span id="overrideText">Custom picks active</span>
+          </span>
+          <button onclick="resetToTierDefaults()" class="text-[11px] font-semibold text-accent hover:text-accentDark underline shrink-0">
+            Reset to tier defaults
+          </button>
         </div>
 
         <div class="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-4">
@@ -173,7 +207,7 @@
         </div>
       </div>
 
-      <!-- Slim Budget Bar -->
+      <!-- Slim Budget Breakdown Bar -->
       <div class="max-w-3xl mx-auto space-y-2">
         <div class="w-full h-2.5 bg-border/50 rounded-full overflow-hidden flex">
           <div id="barTransport" class="bg-accent h-full transition-all duration-300" style="width: 25%"></div>
@@ -202,7 +236,7 @@
 
       <div id="weatherStrip" class="bg-surface border border-border rounded-xl px-4 py-3 flex items-center justify-between text-xs">
         <span id="weatherText" class="font-medium text-ink">13°C · Light Mist</span>
-        <span id="weatherTip" class="text-muted truncate ml-4">Wear layered woolens.</span>
+        <span id="weatherTip" class="text-muted truncate ml-4">Carry light woolens.</span>
       </div>
 
       <div id="activitiesList" class="space-y-3"></div>
@@ -211,7 +245,10 @@
     <!-- ================= 3. BOOKINGS ================= -->
     <section id="tab-bookings" class="hidden max-w-3xl mx-auto space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h2 class="font-serif text-2xl font-bold text-ink">Bookings</h2>
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-ink">Bookings</h2>
+          <p id="bookingsRouteSubtitle" class="text-xs text-muted mt-0.5">Kolkata → Darjeeling</p>
+        </div>
         <div class="flex flex-wrap gap-1.5 bg-surface border border-border p-1 rounded-xl">
           <button data-sub="route" onclick="switchSubTab('route')" class="sub-btn pill-active text-xs font-medium px-3 py-1.5 rounded-lg transition">Route</button>
           <button data-sub="trains" onclick="switchSubTab('trains')" class="sub-btn text-muted hover:text-ink text-xs font-medium px-3 py-1.5 rounded-lg transition">IRCTC</button>
@@ -235,7 +272,7 @@
 
   </main>
 
-  <!-- Minimal Bottom Bar -->
+  <!-- Minimal Sticky Bottom Bar -->
   <div id="bottomBar" class="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur border-t border-border z-20 no-print">
     <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
       <div class="flex items-baseline gap-3 min-w-0">
@@ -270,7 +307,7 @@
 
       <div class="bg-sand rounded-xl p-4 flex items-center justify-between border border-border">
         <div>
-          <span class="text-[11px] text-muted block">Total</span>
+          <span class="text-[11px] text-muted block">Estimated Total</span>
           <span id="modalTotal" class="text-lg font-bold text-ink">₹0</span>
         </div>
         <div class="w-12 h-12 bg-white border border-border rounded-lg flex items-center justify-center">
@@ -286,31 +323,36 @@
   </div>
 
   <script>
+    // -------------------------------------------------------------------------
+    // ORIGIN HUBS METADATA
+    // -------------------------------------------------------------------------
+    const ORIGINS = {
+      kolkata:   { key: 'kolkata',   name: 'Kolkata',   air: 'CCU', rail: 'HWH', railAlt: 'SDAH' },
+      delhi:     { key: 'delhi',     name: 'Delhi',     air: 'DEL', rail: 'NDLS', railAlt: 'ANVT' },
+      mumbai:    { key: 'mumbai',    name: 'Mumbai',    air: 'BOM', rail: 'CSMT', railAlt: 'LTT' },
+      bengaluru: { key: 'bengaluru', name: 'Bengaluru', air: 'BLR', rail: 'SBC', railAlt: 'YPR' },
+      chennai:   { key: 'chennai',   name: 'Chennai',   air: 'MAA', rail: 'MAS', railAlt: 'MS' }
+    };
+
+    // -------------------------------------------------------------------------
+    // CURATED DESTINATIONS DATA (Unique Unsplash hotel images per property)
+    // -------------------------------------------------------------------------
     const DATA = {
       darjeeling: {
         name: "Darjeeling", budget: 15000, days: 3, temp: "14°C", foodPerDay: 650,
-        legs: [
-          { icon: "train-front", title: "12343 Darjeeling Mail", route: "Sealdah → NJP", cost: 1150, buf: "45m buffer" },
-          { icon: "bus", title: "NBSTC Hill Shuttle", route: "NJP → Chowk", cost: 350, buf: "20m buffer" },
-          { icon: "car", title: "Local Cab", route: "Chowk → Hotel", cost: 300, buf: "Direct" }
-        ],
-        trains: [
-          { num: "12343", name: "Darjeeling Mail", route: "22:05 SDAH → 08:00 NJP", price: 1150 },
-          { num: "22301", name: "Vande Bharat Exp", route: "05:55 HWH → 13:25 NJP", price: 1680 },
-          { num: "12377", name: "Padatik Express", route: "23:20 SDAH → 09:10 NJP", price: 1090 }
-        ],
-        flights: [
-          { name: "IndiGo 6E-204", route: "CCU → IXB · 08:40", price: 3850 },
-          { name: "Air India Express", route: "CCU → IXB · 14:10", price: 3490 }
+        railHub: "NJP", airHub: "IXB",
+        lastMile: [
+          { icon: "bus", title: "NBSTC Hill Shuttle", route: "NJP / IXB → Chowk Bazaar", cost: 350, buf: "20m buffer" },
+          { icon: "car", title: "Local Hill Cab", route: "Chowk → Hotel Door", cost: 300, buf: "Direct" }
         ],
         buses: [
-          { name: "NBSTC Volvo", route: "Esplanade → Siliguri", price: 950 },
-          { name: "Shyamoli AC", route: "Esplanade → Siliguri", price: 880 }
+          { name: "NBSTC Volvo AC", route: "Siliguri Junction → Darjeeling", price: 350 },
+          { name: "Shared Sumo Jeep", route: "NJP Station → Mall Road", price: 280 }
         ],
         hotels: [
-          { name: "Zostel Darjeeling", area: "Chauk Bazaar", rating: "4.3", price: 900, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
-          { name: "Cedar Heritage Inn", area: "Mall Road", rating: "4.4", price: 2400, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
-          { name: "Mayfair Hill Resort", area: "Observatory Hill", rating: "4.8", price: 9500, img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300&h=200&fit=crop" }
+          { name: "Zostel Darjeeling", area: "Chauk Bazaar", rating: "4.3", price: 900, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop&q=80" },
+          { name: "Cedar Heritage Inn", area: "Mall Road", rating: "4.4", price: 2400, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop&q=80" },
+          { name: "Mayfair Hill Resort", area: "Observatory Hill", rating: "4.8", price: 9500, img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300&h=200&fit=crop&q=80" }
         ],
         plan: [
           { w: "13°C · Light Mist", tip: "Carry light woolens.", items: [
@@ -339,27 +381,19 @@
       },
       goa: {
         name: "Goa", budget: 22000, days: 3, temp: "30°C", foodPerDay: 900,
-        legs: [
-          { icon: "plane", title: "IndiGo 6E-512", route: "CCU → GOX (Mopa)", cost: 4800, buf: "35m exit" },
-          { icon: "bus", title: "Kadamba EV Shuttle", route: "Mopa → Calangute", cost: 250, buf: "15m buffer" },
-          { icon: "car", title: "GoaMiles Cab", route: "Stand → Resort", cost: 350, buf: "Direct" }
-        ],
-        trains: [
-          { num: "18047", name: "Amaravati Exp", route: "23:10 SHM → 14:20 MAO", price: 1450 },
-          { num: "22149", name: "Humsafar Spl", route: "11:30 HWH → 03:15 MAO", price: 1620 }
-        ],
-        flights: [
-          { name: "IndiGo 6E-512", route: "CCU → GOX · 07:15", price: 4800 },
-          { name: "Akasa QP-142", route: "CCU → GOI · 13:45", price: 4450 }
+        railHub: "MAO", airHub: "GOX",
+        lastMile: [
+          { icon: "bus", title: "Kadamba EV Shuttle", route: "GOX / MAO → Calangute Hub", cost: 250, buf: "15m buffer" },
+          { icon: "car", title: "GoaMiles Cab", route: "Stand → Resort Door", cost: 350, buf: "Direct" }
         ],
         buses: [
-          { name: "Kadamba AC", route: "Mopa → Calangute", price: 250 },
-          { name: "Paulo Volvo", route: "Hub → South Goa", price: 420 }
+          { name: "Kadamba AC EV", route: "Mopa Airport → Calangute", price: 250 },
+          { name: "Paulo Travels Volvo", route: "Madgaon → South Goa", price: 420 }
         ],
         hotels: [
-          { name: "Old Quarter Hostel", area: "Fontainhas", rating: "4.6", price: 1200, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
-          { name: "Palms & Sand", area: "Candolim", rating: "4.5", price: 3200, img: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=300&h=200&fit=crop" },
-          { name: "Taj Exotica Resort", area: "Benaulim", rating: "4.9", price: 16000, img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300&h=200&fit=crop" }
+          { name: "Old Quarter Hostel", area: "Fontainhas", rating: "4.6", price: 1200, img: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=300&h=200&fit=crop&q=80" },
+          { name: "Palms & Sand", area: "Candolim", rating: "4.5", price: 3200, img: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=300&h=200&fit=crop&q=80" },
+          { name: "Taj Exotica Resort", area: "Benaulim", rating: "4.9", price: 16000, img: "https://images.unsplash.com/photo-1540541338287-41700207dee6?w=300&h=200&fit=crop&q=80" }
         ],
         plan: [
           { w: "30°C · Sunny", tip: "Carry sunscreen midday.", items: [
@@ -386,27 +420,19 @@
       },
       jaipur: {
         name: "Jaipur", budget: 18000, days: 3, temp: "23°C", foodPerDay: 600,
-        legs: [
-          { icon: "train-front", title: "12307 HWH-JU SF", route: "Howrah → Jaipur", cost: 1520, buf: "25m metro" },
-          { icon: "bus", title: "Metro + Feeder", route: "Station → Old City", cost: 80, buf: "10m auto" },
-          { icon: "car", title: "Prepaid Auto", route: "Gate → Haveli", cost: 150, buf: "Direct" }
-        ],
-        trains: [
-          { num: "12307", name: "HWH–JU Superfast", route: "23:25 HWH → 00:10 JP", price: 1520 },
-          { num: "12987", name: "SDAH–AII SF", route: "22:55 SDAH → 23:30 JP", price: 1490 }
-        ],
-        flights: [
-          { name: "IndiGo 6E-481", route: "CCU → JAI · 06:30", price: 4200 },
-          { name: "Air India AI-711", route: "CCU → JAI · 16:00", price: 4650 }
+        railHub: "JP", airHub: "JAI",
+        lastMile: [
+          { icon: "bus", title: "Jaipur Metro Feeder", route: "JP / JAI → Old City", cost: 80, buf: "10m auto" },
+          { icon: "car", title: "Prepaid Auto / Cab", route: "Gate → Haveli Door", cost: 150, buf: "Direct" }
         ],
         buses: [
-          { name: "JCTSL AC Bus", route: "Station → Amber", price: 60 },
+          { name: "JCTSL Low-Floor AC", route: "Railway Station → Amer", price: 60 },
           { name: "RSRTC Deluxe", route: "Sindhi Camp → Bazaars", price: 80 }
         ],
         hotels: [
-          { name: "Pink City Heritage", area: "MI Road", rating: "4.3", price: 1400, img: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=300&h=200&fit=crop" },
-          { name: "Bani Park Haveli", area: "Bani Park", rating: "4.5", price: 2800, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
-          { name: "Rambagh Palace", area: "Bhawani Singh Rd", rating: "4.9", price: 19000, img: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&h=200&fit=crop" }
+          { name: "Pink City Heritage", area: "MI Road", rating: "4.3", price: 1400, img: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=300&h=200&fit=crop&q=80" },
+          { name: "Bani Park Haveli", area: "Bani Park", rating: "4.5", price: 2800, img: "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=300&h=200&fit=crop&q=80" },
+          { name: "Rambagh Palace", area: "Bhawani Singh Rd", rating: "4.9", price: 19000, img: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&h=200&fit=crop&q=80" }
         ],
         plan: [
           { w: "23°C · Sunny", tip: "Go early to Amer Fort.", items: [
@@ -433,24 +459,19 @@
       },
       gangtok: {
         name: "Gangtok", budget: 16000, days: 3, temp: "12°C", foodPerDay: 600,
-        legs: [
-          { icon: "train-front", title: "22301 Vande Bharat", route: "Howrah → NJP", cost: 1680, buf: "30m stand" },
-          { icon: "bus", title: "SNT Express", route: "Siliguri → Gangtok", cost: 400, buf: "15m cab" },
-          { icon: "car", title: "Local Taxi", route: "SNT → MG Marg", cost: 200, buf: "Direct" }
+        railHub: "NJP", airHub: "IXB",
+        lastMile: [
+          { icon: "bus", title: "SNT Express", route: "NJP / Siliguri → Gangtok", cost: 400, buf: "15m cab" },
+          { icon: "car", title: "Local Taxi", route: "SNT Stand → MG Marg", cost: 200, buf: "Direct" }
         ],
-        trains: [
-          { num: "22301", name: "Vande Bharat Exp", route: "05:55 HWH → 13:25 NJP", price: 1680 },
-          { num: "12343", name: "Darjeeling Mail", route: "22:05 SDAH → 08:00 NJP", price: 1150 }
-        ],
-        flights: [{ name: "IndiGo 6E-204", route: "CCU → IXB · 08:40", price: 3850 }],
         buses: [
-          { name: "SNT Govt Bus", route: "Siliguri → Gangtok", price: 400 },
-          { name: "Shared SUV", route: "NJP → Gangtok", price: 450 }
+          { name: "SNT Govt Express", route: "Siliguri → Gangtok", price: 400 },
+          { name: "Shared Hill SUV", route: "NJP → Gangtok", price: 450 }
         ],
         hotels: [
-          { name: "Nomad Nest", area: "Deorali", rating: "4.4", price: 850, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
-          { name: "MG Marg Alpine Inn", area: "MG Marg", rating: "4.5", price: 2400, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
-          { name: "Mayfair Spa & Casino", area: "Lower Samdur", rating: "4.8", price: 11500, img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300&h=200&fit=crop" }
+          { name: "Nomad Nest", area: "Deorali", rating: "4.4", price: 850, img: "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=300&h=200&fit=crop&q=80" },
+          { name: "MG Marg Alpine Inn", area: "MG Marg", rating: "4.5", price: 2400, img: "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=300&h=200&fit=crop&q=80" },
+          { name: "Mayfair Spa & Casino", area: "Lower Samdur", rating: "4.8", price: 11500, img: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=300&h=200&fit=crop&q=80" }
         ],
         plan: [
           { w: "12°C · Crisp", tip: "MG Marg is car-free.", items: [
@@ -477,21 +498,19 @@
       },
       rishikesh: {
         name: "Rishikesh", budget: 14000, days: 3, temp: "19°C", foodPerDay: 500,
-        legs: [
-          { icon: "train-front", title: "12369 Kumbha Exp", route: "Howrah → Haridwar", cost: 1380, buf: "30m bus" },
-          { icon: "bus", title: "UTC Shuttle", route: "Haridwar → Rishikesh", cost: 120, buf: "15m auto" },
-          { icon: "car", title: "Shared Auto", route: "Stand → Tapovan", cost: 100, buf: "Direct" }
+        railHub: "HW", airHub: "DED",
+        lastMile: [
+          { icon: "bus", title: "UTC Shuttle", route: "Haridwar / DED → Rishikesh", cost: 120, buf: "15m auto" },
+          { icon: "car", title: "Shared Auto", route: "Stand → Tapovan Stay", cost: 100, buf: "Direct" }
         ],
-        trains: [
-          { num: "12369", name: "Kumbha Express", route: "13:00 HWH → 15:55 HW", price: 1380 },
-          { num: "13009", name: "Doon Express", route: "20:25 HWH → 04:55 HW", price: 1290 }
+        buses: [
+          { name: "UTC AC Janrath", route: "Haridwar → Rishikesh", price: 120 },
+          { name: "Vikram Tempo", route: "Bus Stand → Tapovan", price: 60 }
         ],
-        flights: [{ name: "IndiGo 6E-801", route: "CCU → DED · 09:20", price: 4100 }],
-        buses: [{ name: "UTC Bus", route: "Haridwar → Rishikesh", price: 120 }],
         hotels: [
-          { name: "Ganga Kinare Hostel", area: "Tapovan", rating: "4.6", price: 850, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
-          { name: "Triveni River Stay", area: "Swarg Ashram", rating: "4.4", price: 2100, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
-          { name: "Ananda in the Himalayas", area: "Narendra Nagar", rating: "4.9", price: 18000, img: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&h=200&fit=crop" }
+          { name: "Ganga Kinare Hostel", area: "Tapovan", rating: "4.6", price: 850, img: "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?w=300&h=200&fit=crop&q=80" },
+          { name: "Triveni River Stay", area: "Swarg Ashram", rating: "4.4", price: 2100, img: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=300&h=200&fit=crop&q=80" },
+          { name: "Ananda in the Himalayas", area: "Narendra Nagar", rating: "4.9", price: 18000, img: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=300&h=200&fit=crop&q=80" }
         ],
         plan: [
           { w: "19°C · Clear", tip: "Reach Aarti 30m early.", items: [
@@ -518,27 +537,19 @@
       },
       pondicherry: {
         name: "Pondicherry", budget: 20000, days: 3, temp: "27°C", foodPerDay: 750,
-        legs: [
-          { icon: "plane", title: "IndiGo 6E-318", route: "CCU → MAA (Chennai)", cost: 3900, buf: "30m bus" },
-          { icon: "bus", title: "PRTC AC Volvo", route: "Chennai → Pondy", cost: 420, buf: "15m auto" },
+        railHub: "PDY", airHub: "MAA",
+        lastMile: [
+          { icon: "bus", title: "PRTC AC Volvo", route: "Chennai → Pondicherry", cost: 420, buf: "15m auto" },
           { icon: "car", title: "Local Auto", route: "Stand → White Town", cost: 150, buf: "Direct" }
         ],
-        trains: [
-          { num: "12841", name: "Coromandel Exp", route: "15:20 SHM → 16:50 MAS", price: 1420 },
-          { num: "12867", name: "HWH–PDY Express", route: "23:25 HWH → 08:50 PDY", price: 1580 }
-        ],
-        flights: [
-          { name: "IndiGo 6E-318", route: "CCU → MAA · 06:45", price: 3900 },
-          { name: "Air India Express", route: "CCU → MAA · 13:10", price: 3650 }
-        ],
         buses: [
-          { name: "PRTC AC Volvo", route: "Chennai → Pondy", price: 420 },
-          { name: "NueGo Electric", route: "Chennai → Pondy", price: 450 }
+          { name: "PRTC AC Volvo", route: "Chennai Koyambedu → Pondy", price: 420 },
+          { name: "NueGo Electric Coach", route: "Chennai → Pondy ECR", price: 450 }
         ],
         hotels: [
-          { name: "Serenity Nomad", area: "Auroville Rd", rating: "4.3", price: 1100, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=300&h=200&fit=crop" },
-          { name: "Maison White Town", area: "French Quarter", rating: "4.6", price: 3200, img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=200&fit=crop" },
-          { name: "Palais de Mahe", area: "Rue de Bussy", rating: "4.9", price: 12500, img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300&h=200&fit=crop" }
+          { name: "Serenity Nomad", area: "Auroville Rd", rating: "4.3", price: 1100, img: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=300&h=200&fit=crop&q=80" },
+          { name: "Maison White Town", area: "French Quarter", rating: "4.6", price: 3200, img: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=300&h=200&fit=crop&q=80" },
+          { name: "Palais de Mahe", area: "Rue de Bussy", rating: "4.9", price: 12500, img: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=300&h=200&fit=crop&q=80" }
         ],
         plan: [
           { w: "27°C · Sunny", tip: "Rent a scooter.", items: [
@@ -565,9 +576,347 @@
       }
     };
 
+    // -------------------------------------------------------------------------
+    // STEP 2: ORIGIN -> DESTINATION ROUTING MATRIX (5 Hubs × 6 Destinations)
+    // -------------------------------------------------------------------------
+    const CORRIDORS = {
+      kolkata: {
+        darjeeling: {
+          trains: [
+            { num: "12343", name: "Darjeeling Mail", route: "22:05 SDAH → 08:00 NJP", price: 1150 },
+            { num: "22301", name: "Vande Bharat Exp", route: "05:55 HWH → 13:25 NJP", price: 1680 },
+            { num: "12377", name: "Padatik Express", route: "23:20 SDAH → 09:10 NJP", price: 1090 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-204", route: "CCU → IXB · 08:40", price: 3850 },
+            { name: "Air India Express", route: "CCU → IXB · 14:10", price: 3490 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "12343 Darjeeling Mail", route: "Sealdah (SDAH) → NJP", cost: 1150, buf: "45m buffer" }
+        },
+        goa: {
+          trains: [
+            { num: "18047", name: "Amaravati Exp", route: "23:10 SHM → 14:20 MAO", price: 1450 },
+            { num: "22149", name: "Humsafar Spl", route: "11:30 HWH → 03:15 MAO", price: 1620 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-512", route: "CCU → GOX · 07:15", price: 4800 },
+            { name: "Akasa QP-142", route: "CCU → GOI · 13:45", price: 4450 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-512", route: "CCU → GOX (Mopa)", cost: 4800, buf: "35m exit" }
+        },
+        jaipur: {
+          trains: [
+            { num: "12307", name: "HWH–JU Superfast", route: "23:25 HWH → 00:10 JP", price: 1520 },
+            { num: "12987", name: "SDAH–AII SF", route: "22:55 SDAH → 23:30 JP", price: 1490 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-481", route: "CCU → JAI · 06:30", price: 4200 },
+            { name: "Air India AI-711", route: "CCU → JAI · 16:00", price: 4650 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "12307 HWH–JU SF", route: "Howrah (HWH) → Jaipur (JP)", cost: 1520, buf: "25m metro" }
+        },
+        gangtok: {
+          trains: [
+            { num: "22301", name: "Vande Bharat Exp", route: "05:55 HWH → 13:25 NJP", price: 1680 },
+            { num: "12343", name: "Darjeeling Mail", route: "22:05 SDAH → 08:00 NJP", price: 1150 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-204", route: "CCU → IXB · 08:40", price: 3850 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "22301 Vande Bharat", route: "Howrah (HWH) → NJP", cost: 1680, buf: "30m stand" }
+        },
+        rishikesh: {
+          trains: [
+            { num: "12369", name: "Kumbha Express", route: "13:00 HWH → 15:55 HW", price: 1380 },
+            { num: "13009", name: "Doon Express", route: "20:25 HWH → 04:55 HW", price: 1290 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-801", route: "CCU → DED · 09:20", price: 4100 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "12369 Kumbha Exp", route: "Howrah (HWH) → Haridwar (HW)", cost: 1380, buf: "30m bus" }
+        },
+        pondicherry: {
+          trains: [
+            { num: "12841", name: "Coromandel Exp", route: "15:20 SHM → 16:50 MAS", price: 1420 },
+            { num: "12867", name: "HWH–PDY Express", route: "23:25 HWH → 08:50 PDY", price: 1580 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-318", route: "CCU → MAA · 06:45", price: 3900 },
+            { name: "Air India Express", route: "CCU → MAA · 13:10", price: 3650 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-318", route: "CCU → MAA (Chennai)", cost: 3900, buf: "30m bus" }
+        }
+      },
+      delhi: {
+        darjeeling: {
+          trains: [
+            { num: "12424", name: "DBRT Rajdhani Exp", route: "16:20 NDLS → 12:55 NJP", price: 2450 },
+            { num: "12506", name: "North East Express", route: "07:40 ANVT → 09:50 NJP", price: 1620 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-218", route: "DEL → IXB · 07:10", price: 4600 },
+            { name: "Air India AI-879", route: "DEL → IXB · 11:30", price: 5100 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-218", route: "DEL → IXB (Bagdogra)", cost: 4600, buf: "30m exit" }
+        },
+        goa: {
+          trains: [
+            { num: "12432", name: "NZM–TVC Rajdhani", route: "06:16 NZM → 05:25 MAO", price: 2980 },
+            { num: "12780", name: "Goa Express", route: "15:15 NZM → 05:40 MAO", price: 1950 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-604", route: "DEL → GOX · 08:25", price: 5150 },
+            { name: "Akasa QP-118", route: "DEL → GOI · 15:40", price: 4890 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-604", route: "DEL → GOX (Mopa)", cost: 5150, buf: "35m exit" }
+        },
+        jaipur: {
+          trains: [
+            { num: "12015", name: "Ajmer Shatabdi", route: "06:10 NDLS → 10:40 JP", price: 890 },
+            { num: "20978", name: "Vande Bharat Exp", route: "18:10 DEC → 22:05 JP", price: 1120 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-227", route: "DEL → JAI · 09:00", price: 2650 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "12015 Ajmer Shatabdi", route: "New Delhi (NDLS) → Jaipur (JP)", cost: 890, buf: "15m metro" }
+        },
+        gangtok: {
+          trains: [
+            { num: "12424", name: "DBRT Rajdhani Exp", route: "16:20 NDLS → 12:55 NJP", price: 2450 },
+            { num: "12506", name: "North East Express", route: "07:40 ANVT → 09:50 NJP", price: 1620 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-218", route: "DEL → IXB · 07:10", price: 4600 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-218", route: "DEL → IXB (Bagdogra)", cost: 4600, buf: "30m stand" }
+        },
+        rishikesh: {
+          trains: [
+            { num: "12017", name: "Dehradun Shatabdi", route: "06:45 NDLS → 11:25 HW", price: 860 },
+            { num: "22457", name: "Vande Bharat Exp", route: "17:50 ANVT → 21:45 HW", price: 1090 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-519", route: "DEL → DED · 10:15", price: 2950 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "12017 Dehradun Shatabdi", route: "New Delhi (NDLS) → Haridwar (HW)", cost: 860, buf: "20m bus" }
+        },
+        pondicherry: {
+          trains: [
+            { num: "12622", name: "Tamil Nadu Express", route: "21:05 NDLS → 06:35 MAS", price: 2150 },
+            { num: "12434", name: "MAS Rajdhani Exp", route: "15:35 NZM → 20:50 MAS", price: 3250 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-209", route: "DEL → MAA · 06:55", price: 5400 },
+            { name: "Air India AI-440", route: "DEL → MAA · 14:20", price: 5850 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-209", route: "DEL → MAA (Chennai)", cost: 5400, buf: "30m bus" }
+        }
+      },
+      mumbai: {
+        darjeeling: {
+          trains: [
+            { num: "12519", name: "LTT–AGTL AC Exp", route: "07:50 LTT → 19:15 NJP", price: 2480 },
+            { num: "15645", name: "LTT–GHY Express", route: "08:05 LTT → 20:30 NJP", price: 1850 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-643", route: "BOM → IXB · 07:45", price: 5900 },
+            { name: "Air India Express", route: "BOM → IXB · 13:20", price: 5450 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-643", route: "BOM → IXB (Bagdogra)", cost: 5900, buf: "35m exit" }
+        },
+        goa: {
+          trains: [
+            { num: "22229", name: "Vande Bharat Exp", route: "05:25 CSMT → 13:10 MAO", price: 1490 },
+            { num: "12051", name: "Jan Shatabdi Exp", route: "05:10 CSMT → 14:15 MAO", price: 780 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-531", route: "BOM → GOX · 08:15", price: 3250 },
+            { name: "Akasa QP-161", route: "BOM → GOI · 12:30", price: 2990 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "22229 Vande Bharat", route: "Mumbai (CSMT) → Madgaon (MAO)", cost: 1490, buf: "20m exit" }
+        },
+        jaipur: {
+          trains: [
+            { num: "12955", name: "MMCT–JP Superfast", route: "19:05 MMCT → 12:00 JP", price: 1380 },
+            { num: "12216", name: "Garib Rath Exp", route: "12:00 BDTS → 05:10 JP", price: 1090 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-417", route: "BOM → JAI · 07:30", price: 3850 },
+            { name: "Air India AI-611", route: "BOM → JAI · 16:45", price: 4250 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "12955 MMCT–JP SF", route: "Mumbai (MMCT) → Jaipur (JP)", cost: 1380, buf: "20m metro" }
+        },
+        gangtok: {
+          trains: [
+            { num: "12519", name: "LTT–AGTL AC Exp", route: "07:50 LTT → 19:15 NJP", price: 2480 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-643", route: "BOM → IXB · 07:45", price: 5900 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-643", route: "BOM → IXB (Bagdogra)", cost: 5900, buf: "30m stand" }
+        },
+        rishikesh: {
+          trains: [
+            { num: "12903", name: "Golden Temple Mail", route: "18:45 MMCT → 15:55 HW", price: 1690 },
+            { num: "19019", name: "BDTS–HW Express", route: "00:20 BDTS → 07:45 HW", price: 1420 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-521", route: "BOM → DED · 09:40", price: 4950 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-521", route: "BOM → DED (Dehradun)", cost: 4950, buf: "25m bus" }
+        },
+        pondicherry: {
+          trains: [
+            { num: "11005", name: "Dadar–PDY Chalukya", route: "21:30 DR → 07:15 PDY", price: 1580 },
+            { num: "12163", name: "LTT–MAS SF Exp", route: "18:45 LTT → 16:30 MAS", price: 1390 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-502", route: "BOM → MAA · 06:20", price: 3950 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-502", route: "BOM → MAA (Chennai)", cost: 3950, buf: "30m bus" }
+        }
+      },
+      bengaluru: {
+        darjeeling: {
+          trains: [
+            { num: "12509", name: "SMVB–GHY Express", route: "23:40 SMVB → 16:40 NJP", price: 2150 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-691", route: "BLR → IXB · 07:05", price: 6150 },
+            { name: "Air India Express", route: "BLR → IXB · 12:15", price: 5650 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-691", route: "BLR → IXB (Bagdogra)", cost: 6150, buf: "35m exit" }
+        },
+        goa: {
+          trains: [
+            { num: "17309", name: "YPR–VSG Express", route: "14:45 YPR → 05:30 MAO", price: 1080 },
+            { num: "12779", name: "Goa Link Express", route: "17:00 SBC → 06:15 MAO", price: 1150 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-372", route: "BLR → GOX · 08:30", price: 3150 },
+            { name: "Akasa QP-135", route: "BLR → GOI · 14:15", price: 2890 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "17309 YPR–VSG Exp", route: "Bengaluru (YPR) → Madgaon (MAO)", cost: 1080, buf: "20m exit" }
+        },
+        jaipur: {
+          trains: [
+            { num: "12975", name: "MYS–JP Superfast", route: "13:00 SBC → 06:45 JP", price: 1980 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-492", route: "BLR → JAI · 06:15", price: 5250 },
+            { name: "Air India Express", route: "BLR → JAI · 15:30", price: 4950 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-492", route: "BLR → JAI (Jaipur)", cost: 5250, buf: "20m metro" }
+        },
+        gangtok: {
+          trains: [
+            { num: "12509", name: "SMVB–GHY Express", route: "23:40 SMVB → 16:40 NJP", price: 2150 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-691", route: "BLR → IXB · 07:05", price: 6150 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-691", route: "BLR → IXB (Bagdogra)", cost: 6150, buf: "30m stand" }
+        },
+        rishikesh: {
+          trains: [
+            { num: "12627", name: "Karnataka Express", route: "19:20 SBC → 09:00 NDLS", price: 2250 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-612", route: "BLR → DED · 08:50", price: 5800 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-612", route: "BLR → DED (Dehradun)", cost: 5800, buf: "25m bus" }
+        },
+        pondicherry: {
+          trains: [
+            { num: "16573", name: "YPR–PDY Express", route: "21:00 YPR → 07:15 PDY", price: 780 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-405", route: "BLR → MAA · 07:20", price: 2450 }
+          ],
+          defaultLeg1: { icon: "train-front", title: "16573 YPR–PDY Exp", route: "Bengaluru (YPR) → Pondy (PDY)", cost: 780, buf: "15m auto" }
+        }
+      },
+      chennai: {
+        darjeeling: {
+          trains: [
+            { num: "12515", name: "CBE–SCL Express", route: "05:35 MAS → 14:40 NJP", price: 2050 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-721", route: "MAA → IXB · 07:35", price: 5750 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-721", route: "MAA → IXB (Bagdogra)", cost: 5750, buf: "35m exit" }
+        },
+        goa: {
+          trains: [
+            { num: "17311", name: "MAS–VSG Express", route: "15:00 MAS → 10:15 MAO", price: 1290 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-547", route: "MAA → GOX · 08:10", price: 3950 },
+            { name: "Air India Express", route: "MAA → GOI · 16:05", price: 3650 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-547", route: "MAA → GOX (Mopa)", cost: 3950, buf: "30m exit" }
+        },
+        jaipur: {
+          trains: [
+            { num: "12967", name: "MAS–JP Superfast", route: "17:40 MAS → 06:45 JP", price: 1890 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-498", route: "MAA → JAI · 06:40", price: 5150 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-498", route: "MAA → JAI (Jaipur)", cost: 5150, buf: "20m metro" }
+        },
+        gangtok: {
+          trains: [
+            { num: "12515", name: "CBE–SCL Express", route: "05:35 MAS → 14:40 NJP", price: 2050 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-721", route: "MAA → IXB · 07:35", price: 5750 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-721", route: "MAA → IXB (Bagdogra)", cost: 5750, buf: "30m stand" }
+        },
+        rishikesh: {
+          trains: [
+            { num: "12615", name: "Grand Trunk Exp", route: "18:50 MAS → 06:30 NDLS", price: 2150 }
+          ],
+          flights: [
+            { name: "IndiGo 6E-633", route: "MAA → DED · 09:05", price: 5650 }
+          ],
+          defaultLeg1: { icon: "plane", title: "IndiGo 6E-633", route: "MAA → DED (Dehradun)", cost: 5650, buf: "25m bus" }
+        },
+        pondicherry: {
+          // Short intercity corridor: prioritize bus/train rather than flight
+          trains: [
+            { num: "16115", name: "MS–PDY Express", route: "18:10 MS → 22:15 PDY", price: 240 },
+            { num: "06025", name: "MEMU Fast Local", route: "06:35 MS → 10:25 PDY", price: 110 }
+          ],
+          flights: [],
+          defaultLeg1: { icon: "bus", title: "PRTC AC Volvo (ECR)", route: "Chennai (CMBT) → Pondicherry", cost: 420, buf: "15m auto" }
+        }
+      }
+    };
+
+    function getRouteData(originKey, destKey) {
+      const dest = DATA[destKey];
+      const corr = (CORRIDORS[originKey] && CORRIDORS[originKey][destKey]) || CORRIDORS.kolkata[destKey];
+      // For Chennai -> Pondicherry, omit the redundant bus leg since Leg 1 IS the ECR bus
+      const isShortBus = (originKey === 'chennai' && destKey === 'pondicherry');
+      const tailLegs = isShortBus
+        ? [dest.lastMile[1]]
+        : dest.lastMile;
+      return {
+        trains: corr.trains,
+        flights: corr.flights,
+        defaultLeg1: corr.defaultLeg1,
+        legs: [corr.defaultLeg1, ...tailLegs]
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // APPLICATION STATE (Step 1: Decoupled Manual Override Flags)
+    // -------------------------------------------------------------------------
     let state = {
+      originKey: 'kolkata',
       dest: 'darjeeling',
-      origin: 'Kolkata',
       budget: 15000,
       days: 3,
       dayIdx: 0,
@@ -576,11 +925,14 @@
       primaryCost: 1150,
       primaryLabel: '12343 Darjeeling Mail',
       hotelIdx: 1,
+      manualHotel: false,
+      manualPrimary: false,
       swapped: {}
     };
 
     let toastTimer = null;
     const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+    const originName = () => (ORIGINS[state.originKey] || ORIGINS.kolkata).name;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -588,11 +940,12 @@
       t.classList.remove('hidden');
       lucide.createIcons();
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
     }
 
+    // Deterministic PNR per trip parameters
     function getStablePnr() {
-      const seed = `${state.origin}-${state.dest}-${state.days}-${state.budget}-${state.hotelIdx}`;
+      const seed = `${state.originKey}-${state.dest}-${state.days}-${state.budget}-${state.hotelIdx}-${state.primaryLabel}`;
       let h = 2166136261;
       for (let i = 0; i < seed.length; i++) {
         h ^= seed.charCodeAt(i);
@@ -602,19 +955,31 @@
       return `642-${num}`;
     }
 
+    // Step 1 Fix #2: Tier-scoped activity swapping that ALWAYS visibly changes in Budget mode too
     function getActivityDetails(a, dayIdx, itemIdx) {
-      const k = `${state.dest}-${dayIdx}-${itemIdx}`;
+      const k = `${state.dest}-${state.tier}-${dayIdx}-${itemIdx}`;
       const sw = !!state.swapped[k];
-      if (sw) {
-        return { title: a.alt || a.title, cost: typeof a.altC === 'number' ? a.altC : a.c, sw, k };
-      }
-      if (state.tier === 'luxury') {
-        return { title: a.lux || a.title, cost: typeof a.luxC === 'number' ? a.luxC : a.c, sw, k };
-      }
+
       if (state.tier === 'budget') {
-        return { title: a.alt || a.title, cost: typeof a.altC === 'number' ? a.altC : Math.round(a.c * 0.5), sw, k };
+        if (sw) {
+          // Swapping in Budget toggles to the standard (main) option
+          return { title: a.title, cost: a.c, sw: true, k };
+        }
+        return { title: a.alt || a.title, cost: typeof a.altC === 'number' ? a.altC : Math.round(a.c * 0.5), sw: false, k };
       }
-      return { title: a.title, cost: a.c, sw, k };
+
+      if (state.tier === 'luxury') {
+        if (sw) {
+          return { title: a.title, cost: a.c, sw: true, k };
+        }
+        return { title: a.lux || a.title, cost: typeof a.luxC === 'number' ? a.luxC : a.c, sw: false, k };
+      }
+
+      // Comfort tier
+      if (sw) {
+        return { title: a.alt || a.title, cost: typeof a.altC === 'number' ? a.altC : a.c, sw: true, k };
+      }
+      return { title: a.title, cost: a.c, sw: false, k };
     }
 
     function getTier(budget, days) {
@@ -624,68 +989,92 @@
       return 'luxury';
     }
 
+    // Step 1 Fix #1: Respect manualHotel / manualPrimary flags when sliding Max Budget or Duration
     function applyBudgetTier() {
       const d = DATA[state.dest];
+      const rd = getRouteData(state.originKey, state.dest);
       const tier = getTier(state.budget, state.days);
       state.tier = tier;
-      if (tier === 'budget') {
-        state.hotelIdx = 0;
-        state.primaryCost = d.trains[0].price;
-        state.primaryLabel = `${d.trains[0].num} ${d.trains[0].name}`;
-      } else if (tier === 'comfort') {
-        state.hotelIdx = 1;
-        state.primaryCost = d.legs[0].cost;
-        state.primaryLabel = d.legs[0].title;
-      } else {
-        state.hotelIdx = 2;
-        if (d.flights.length) {
-          state.primaryCost = d.flights[0].price;
-          state.primaryLabel = d.flights[0].name;
+
+      if (!state.manualHotel) {
+        state.hotelIdx = tier === 'budget' ? 0 : tier === 'comfort' ? 1 : 2;
+      }
+
+      if (!state.manualPrimary) {
+        if (tier === 'budget') {
+          state.primaryCost = rd.trains[0].price;
+          state.primaryLabel = `${rd.trains[0].num} ${rd.trains[0].name}`;
+        } else if (tier === 'comfort') {
+          state.primaryCost = rd.defaultLeg1.cost;
+          state.primaryLabel = rd.defaultLeg1.title;
+        } else {
+          if (rd.flights.length) {
+            state.primaryCost = rd.flights[0].price;
+            state.primaryLabel = rd.flights[0].name;
+          } else {
+            state.primaryCost = rd.defaultLeg1.cost;
+            state.primaryLabel = rd.defaultLeg1.title;
+          }
         }
       }
     }
 
     function costs() {
-  const d = DATA[state.dest];
-  const hotel = d.hotels[state.hotelIdx] || d.hotels[0];
-  const restLegs = d.legs.slice(1).reduce((s, l) => s + l.cost, 0);
-  const transport = state.primaryCost + restLegs;
-  const stay = hotel.price * state.days;
+      const d = DATA[state.dest];
+      const rd = getRouteData(state.originKey, state.dest);
+      const hotel = d.hotels[state.hotelIdx] || d.hotels[0];
+      const restLegs = rd.legs.slice(1).reduce((s, l) => s + l.cost, 0);
+      const transport = state.primaryCost + restLegs;
+      const stay = hotel.price * state.days;
 
-  // Scale food gently with the user's chosen budget so Est. Total responds smoothly
-  const perDayBudget = state.budget / Math.max(state.days, 1);
-  const baseFoodMult = state.tier === 'budget' ? 0.7 : state.tier === 'luxury' ? 2.4 : 1;
-  const dynamicFoodBoost = Math.max(0.8, Math.min(1.8, perDayBudget / (d.budget / d.days)));
-  const food = Math.round(d.foodPerDay * baseFoodMult * dynamicFoodBoost) * state.days;
+      // Smooth dynamic food scaling with Max Budget slider
+      const perDayBudget = state.budget / Math.max(state.days, 1);
+      const baseFoodMult = state.tier === 'budget' ? 0.7 : state.tier === 'luxury' ? 2.2 : 1;
+      const dynamicFoodBoost = Math.max(0.85, Math.min(2.0, perDayBudget / (d.budget / d.days)));
+      const food = Math.round(d.foodPerDay * baseFoodMult * dynamicFoodBoost) * state.days;
 
-  let acts = 0;
-  for (let i = 0; i < state.days; i++) {
-    d.plan[i].items.forEach((a, idx) => {
-      acts += getActivityDetails(a, i, idx).cost;
-    });
-  }
-  return { transport, stay, food, acts, total: transport + stay + food + acts, hotel };
-}
+      let acts = 0;
+      for (let i = 0; i < state.days; i++) {
+        d.plan[i].items.forEach((a, idx) => {
+          acts += getActivityDetails(a, i, idx).cost;
+        });
+      }
+      return { transport, stay, food, acts, total: transport + stay + food + acts, hotel, rd };
+    }
 
     function render() {
       const d = DATA[state.dest];
       const c = costs();
       const diff = state.budget - c.total;
       const tierLabel = state.tier.charAt(0).toUpperCase() + state.tier.slice(1);
+      const routeTitle = `${originName()} → ${d.name}`;
 
       document.getElementById('budgetDisplay').textContent = inr(state.budget);
       document.getElementById('daysDisplay').textContent = state.days + ' Days';
       document.getElementById('tierBadge').textContent = tierLabel;
       document.getElementById('itineraryTier').textContent = `${tierLabel} Plan`;
       document.getElementById('snapCost').textContent = inr(c.total);
-      document.getElementById('snapLegs').textContent = d.legs.length + ' Legs';
+      document.getElementById('snapLegs').textContent = c.rd.legs.length + ' Legs';
       document.getElementById('snapWeather').textContent = d.temp;
       document.getElementById('snapHotel').textContent = c.hotel.name;
       document.getElementById('barTotal').textContent = inr(c.total);
-      document.getElementById('barRoute').textContent = `${state.origin} → ${d.name}`;
+      document.getElementById('barRoute').textContent = routeTitle;
+      document.getElementById('bookingsRouteSubtitle').textContent = routeTitle;
+
+      // Show manual override banner if user manually picked a hotel or transport
+      const overrideBanner = document.getElementById('overrideBanner');
+      if (state.manualHotel || state.manualPrimary) {
+        const parts = [];
+        if (state.manualPrimary) parts.push('transport');
+        if (state.manualHotel) parts.push('hotel');
+        document.getElementById('overrideText').textContent = `Custom ${parts.join(' & ')} locked`;
+        overrideBanner.classList.remove('hidden');
+      } else {
+        overrideBanner.classList.add('hidden');
+      }
 
       const st = document.getElementById('overviewStatus');
-      st.textContent = diff >= 0 ? `Within budget (${inr(diff)} left)` : `Over budget by ${inr(-diff)}`;
+      st.textContent = diff >= 0 ? `Within cap (${inr(diff)} left)` : `Over cap by ${inr(-diff)}`;
       st.className = `text-xs font-medium ${diff >= 0 ? 'text-ok' : 'text-accent'}`;
 
       const denom = Math.max(c.total, 1);
@@ -741,16 +1130,18 @@
 
     function renderBookings() {
       const d = DATA[state.dest];
+      const rd = getRouteData(state.originKey, state.dest);
       const el = document.getElementById('bookingContent');
+
       if (state.sub === 'route') {
         el.innerHTML = `<div class="bg-surface border border-border rounded-2xl p-6 space-y-5">
-          ${d.legs.map((l, i) => `
+          ${rd.legs.map((l, i) => `
             <div class="flex gap-4">
               <div class="flex flex-col items-center">
                 <div class="w-8 h-8 rounded-full bg-accentSoft text-accent flex items-center justify-center shrink-0">
                   <i data-lucide="${l.icon}" class="w-4 h-4"></i>
                 </div>
-                ${i < d.legs.length - 1 ? '<div class="w-px flex-1 bg-border my-1"></div>' : ''}
+                ${i < rd.legs.length - 1 ? '<div class="w-px flex-1 bg-border my-1"></div>' : ''}
               </div>
               <div class="flex-1 flex items-center justify-between gap-4 pb-2">
                 <div>
@@ -763,9 +1154,18 @@
           `).join('')}
         </div>`;
       } else if (state.sub === 'trains') {
-        el.innerHTML = d.trains.map(t => rowCard(`${t.num} · ${t.name}`, t.route, t.price, state.primaryLabel.includes(t.num), `pickPrimary(${t.price}, '${t.num} ${t.name}')`)).join('');
+        el.innerHTML = rd.trains.map(t => rowCard(`${t.num} · ${t.name}`, t.route, t.price, state.primaryLabel.includes(t.num), `pickPrimary(${t.price}, '${t.num} ${t.name}')`)).join('');
       } else if (state.sub === 'flights') {
-        el.innerHTML = d.flights.map(f => rowCard(f.name, f.route, f.price, state.primaryLabel === f.name, `pickPrimary(${f.price}, '${f.name}')`)).join('');
+        if (!rd.flights.length) {
+          el.innerHTML = `
+            <div class="bg-surface border border-border rounded-xl p-6 text-center space-y-1">
+              <p class="text-sm font-semibold text-ink">No direct flight corridor</p>
+              <p class="text-xs text-muted">${originName()} → ${d.name} is faster by PRTC AC Volvo or IRCTC train.</p>
+            </div>
+          `;
+        } else {
+          el.innerHTML = rd.flights.map(f => rowCard(f.name, f.route, f.price, state.primaryLabel === f.name, `pickPrimary(${f.price}, '${f.name}')`)).join('');
+        }
       } else if (state.sub === 'buses') {
         el.innerHTML = d.buses.map(b => `
           <div class="bg-surface border border-border rounded-xl px-5 py-4 flex items-center justify-between">
@@ -823,11 +1223,11 @@
       }
       grid.innerHTML = saved.map((t, i) => `
         <div class="bg-surface border border-border rounded-xl p-5 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-bold text-ink">${t.origin} → ${DATA[t.destKey].name}</p>
-            <p class="text-xs text-muted">${t.days} Days · ${inr(t.budget)}</p>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-ink truncate">${t.origin} → ${DATA[t.destKey].name}</p>
+            <p class="text-xs text-muted">${t.days} Days · Max ${inr(t.budget)}</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 shrink-0">
             <button onclick="loadSaved(${i})" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-border hover:bg-sand">Open</button>
             <button onclick="delSaved(${i})" class="p-1.5 text-muted hover:text-accent"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>
@@ -835,6 +1235,9 @@
       `).join('');
     }
 
+    // -------------------------------------------------------------------------
+    // INTERACTIONS & STATE UPDATES
+    // -------------------------------------------------------------------------
     function switchTab(tab) {
       ['overview', 'itinerary', 'bookings', 'saved'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
       document.querySelectorAll('.nav-btn').forEach(b => b.className = `nav-btn h-full transition ${b.dataset.tab === tab ? 'nav-active' : 'text-muted hover:text-ink'}`);
@@ -851,9 +1254,38 @@
 
     function setDay(i) { state.dayIdx = i; renderItinerary(); lucide.createIcons(); }
     function swapAct(k) { state.swapped[k] = !state.swapped[k]; render(); }
-    function pickPrimary(cost, label) { state.primaryCost = cost; state.primaryLabel = label; render(); }
-    function pickHotel(i) { state.hotelIdx = i; render(); }
-    function onDestChange() { loadPreset(document.getElementById('destSelect').value); }
+
+    function pickPrimary(cost, label) {
+      state.primaryCost = cost;
+      state.primaryLabel = label;
+      state.manualPrimary = true;
+      render();
+    }
+
+    function pickHotel(i) {
+      state.hotelIdx = i;
+      state.manualHotel = true;
+      render();
+    }
+
+    function resetToTierDefaults() {
+      state.manualHotel = false;
+      state.manualPrimary = false;
+      applyBudgetTier();
+      render();
+      showToast('Reset to tier defaults');
+    }
+
+    function onOriginChange() {
+      state.originKey = document.getElementById('originSelect').value;
+      state.manualPrimary = false;
+      applyBudgetTier();
+      render();
+    }
+
+    function onDestChange() {
+      loadPreset(document.getElementById('destSelect').value);
+    }
 
     function loadPreset(key) {
       const d = DATA[key];
@@ -861,6 +1293,8 @@
       state.budget = d.budget;
       state.days = d.days;
       state.dayIdx = 0;
+      state.manualHotel = false;
+      state.manualPrimary = false;
       document.getElementById('destSelect').value = key;
       document.getElementById('budgetSlider').value = d.budget;
       document.getElementById('daysSlider').value = d.days;
@@ -869,14 +1303,12 @@
     }
 
     function onBudgetSlide() {
-      state.origin = document.getElementById('originInput').value.trim() || 'Kolkata';
       state.budget = Number(document.getElementById('budgetSlider').value);
       applyBudgetTier();
       render();
     }
 
     function updatePlanParams() {
-      state.origin = document.getElementById('originInput').value.trim() || 'Kolkata';
       state.days = Number(document.getElementById('daysSlider').value);
       applyBudgetTier();
       render();
@@ -885,18 +1317,21 @@
     function saveCurrentTrip() {
       const saved = JSON.parse(localStorage.getItem('musafir_saved_trips') || '[]');
       saved.unshift({
-        origin: state.origin,
+        originKey: state.originKey,
+        origin: originName(),
         destKey: state.dest,
         budget: state.budget,
         days: state.days,
         hotelIdx: state.hotelIdx,
         primaryCost: state.primaryCost,
         primaryLabel: state.primaryLabel,
+        manualHotel: state.manualHotel,
+        manualPrimary: state.manualPrimary,
         tier: state.tier
       });
       localStorage.setItem('musafir_saved_trips', JSON.stringify(saved.slice(0, 12)));
       renderSaved();
-      showToast(`Saved ${state.origin} → ${DATA[state.dest].name}`);
+      showToast(`Saved ${originName()} → ${DATA[state.dest].name}`);
     }
 
     function delSaved(i) {
@@ -910,12 +1345,14 @@
     function loadSaved(i) {
       const t = JSON.parse(localStorage.getItem('musafir_saved_trips') || '[]')[i];
       if (!t) return;
-      state.origin = t.origin;
+      state.originKey = t.originKey || 'kolkata';
       state.dest = t.destKey;
       state.budget = t.budget;
       state.days = t.days;
       state.tier = t.tier || getTier(t.budget, t.days);
-      document.getElementById('originInput').value = t.origin;
+      state.manualHotel = !!t.manualHotel;
+      state.manualPrimary = !!t.manualPrimary;
+      document.getElementById('originSelect').value = state.originKey;
       document.getElementById('destSelect').value = t.destKey;
       document.getElementById('budgetSlider').value = t.budget;
       document.getElementById('daysSlider').value = t.days;
@@ -933,9 +1370,9 @@
     function openTicketModal() {
       const d = DATA[state.dest];
       const c = costs();
-      document.getElementById('modalTitle').textContent = `${state.origin} → ${d.name}`;
+      document.getElementById('modalTitle').textContent = `${originName()} → ${d.name}`;
       document.getElementById('modalPnr').textContent = `PNR: ${getStablePnr()} · ${state.days} Days`;
-      document.getElementById('modalLegs').innerHTML = d.legs.map((l, i) => `
+      document.getElementById('modalLegs').innerHTML = c.rd.legs.map((l, i) => `
         <div class="flex justify-between py-1.5 border-b border-border/60">
           <span>${i === 0 ? state.primaryLabel : l.title}</span>
           <span class="font-semibold">${inr(i === 0 ? state.primaryCost : l.cost)}</span>
@@ -955,6 +1392,7 @@
       document.getElementById('ticketModal').classList.add('hidden');
     }
 
+    // Boot
     loadPreset('darjeeling');
   </script>
 </body>
